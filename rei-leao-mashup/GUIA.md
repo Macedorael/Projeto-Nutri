@@ -1,38 +1,53 @@
-# Mashup "Circle of Life" (Rei Leão) no estilo do vídeo
+# "TÃ TÃ TÃ TÃ" + Hoje à noite aqui na selva (Rei Leão)
 
-## O que foi medido no vídeo de referência
-- Música de base: "Drop It Like It's Hot" (Snoop Dogg), acelerada para **~104 BPM** (a original tem ~92)
-- Um tempo dura **0,578 s** e um compasso (4 tempos) dura **2,31 s**
-- Há um estalo de "pickup" em 0,23 s, e o **1º tempo forte cai em 0,40 s**
-- 1 compasso só de beat; **o vocal entra no início do compasso 2 (~2,71 s)**
+Começa com a mesma batida do vídeo de referência e, logo depois, entra
+"The Lion Sleeps Tonight" (cantada pelo Timão e pelo Pumba no Rei Leão).
+
+## A entrada medida no vídeo
+- Velocidade: **104 BPM** (1 tempo = 0,577 s)
+- Estalinho em 0,23 s
+- **TÃ TÃ TÃ TÃ**: 4 graves pesados (tipo 808, ~73 Hz) em **0,40 / 0,98 / 1,56 / 2,14 s**
+- **A voz entra em 2,71 s**, exatamente no tempo seguinte ao 4º TÃ
 
 ## Arquivos
-- `beat_104bpm.mp3`: beat original no estilo (estalos de língua, kick e snap), com a mesma introdução do vídeo
-- `beat_104bpm_com_marcacoes.mp3`: o mesmo beat com um "bip" agudo onde cada frase do vocal deve entrar
+- `so_entrada_tatata.mp3`: só o estalinho e os 4 TÃs (3 s)
+- `batida_tatata_leao_104bpm.mp3`: os TÃs e, em seguida, a batida no mesmo ritmo para cantar por cima
+- `batida_tatata_leao_guia_silabas.mp3`: o mesmo, com um "bip" em cada sílaba da frase para treinar o encaixe
 
-## Música escolhida: "Circle of Life", na abertura "Nants ingonyama"
-É o trecho mais famoso da trilha, e o canto em zulu não segue um tempo fixo, por isso
-encaixa em 104 BPM sem precisar distorcer a voz.
+## Onde cai cada sílaba
+O "Ho-je à" entra ainda colado no 4º TÃ, como anacruse, e o **NOI** cai em cheio no 1º tempo depois dos TÃs.
 
-| Tempo no beat | Compasso | O que entra |
-|---|---|---|
-| 0,00 s | – | estalo de pickup |
-| 0,40 s | 1 | beat só de estalos (intro) |
-| **2,71 s** | 2 | **"Naaaants ingonyaaama bagithi baba"** (o grito, cravado no kick) |
-| 7,33 s | 4 | "Sithi uhm ingonyama" |
-| 11,94 s | 6 | resposta do coro / repetição |
-| 16,56 s | 8 | "Ingonyama nengw' enamabala" ou o refrão "It's the circle of life" |
+```
+TÃ     TÃ     TÃ     TÃ  ho-je à | NOI-te a-qui na SEL-va, quem | DOR-me é o le-ÃÃÃO
+0,40   0,98   1,56   2,14 2,42    | 2,71               4,44      | 5,02          6,75
+```
 
-## Como montar (CapCut / InShot / qualquer editor)
-1. Faixa 1: `beat_104bpm_com_marcacoes.mp3` (para alinhar; troque pela versão sem bip no final)
-2. Faixa 2: "Circle of Life" (versão de estúdio ou do filme). Corte começando no "Nants"
-3. Arraste o vocal até o início do grito coincidir com o 1º bip (2,71 s)
-4. Abaixe o volume da trilha original em ~30–40% para o beat aparecer
-5. Se for usar o refrão cantado ("It's the circle of life..."), que tem tempo fixo e mais
-   lento, ajuste a velocidade do vocal até os ataques baterem com os kicks. Se ficar estranho,
-   use apenas a parte do "Nants" em loop.
+| Sílaba | Tempo (s) |
+|---|---|
+| Ho- | 2,42 |
+| -je à | 2,56 |
+| **NOI**-te | 2,71 |
+| a- | 3,00 |
+| -qui | 3,29 |
+| na | 3,43 |
+| **SEL**-va | 3,58 |
+| quem | 4,73 |
+| **DOR**-me | 5,02 |
+| é | 5,31 |
+| o | 5,46 |
+| le- | 5,60 |
+| **ÃO** (segura) | 6,17 |
+
+A 2ª frase repete o mesmo encaixe 2 compassos depois ("Ho-" em 7,03 s, **NOI** em 7,32 s).
+Depois vem o "a-uim-bo-uê" no mesmo ritmo.
+
+## Usando a gravação original em vez de cantar
+1. Coloque `batida_tatata_leao_104bpm.mp3` na faixa 1
+2. Na faixa 2, coloque "The Lion Sleeps Tonight" cortada exatamente no "Hoje à" (ou no "In the jungle")
+3. Arraste até o **NOI** (ou o "JUN") cair em **2,71 s**
+4. A original é um pouco mais rápida que 104 BPM. Se a voz for se adiantando, reduza a velocidade
+   dela até os acentos baterem com os kicks, ou aumente a velocidade do beat no editor.
 
 ## Aviso
-A gravação de "Circle of Life" é da Disney. No TikTok e no Reels, prefira usar o áudio
-oficial da biblioteca da plataforma. Postar um upload próprio pode fazer o vídeo ficar mudo.
-O beat deste pacote é original e está livre para usar.
+As gravações do Rei Leão e de "The Lion Sleeps Tonight" têm direitos autorais. No TikTok e no Reels,
+prefira o áudio oficial da biblioteca da plataforma. A batida deste pacote é original e está livre para usar.
