@@ -1,0 +1,84 @@
+<title>TÃ TÃ Leão</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, playful
+   IDEA a night savanna under the moon: the beat is the drum, the lyric line is the path
+   PICTURE the 4 TÃ hits as big drums + the lyric line lighting up syllable by syllable while it plays
+   COLOUR night green #0f1f17, moon gold #ffc53d, savanna orange #ff7a1a, pale ink
+   TYPE Figtree 800 + Figtree
+   LAYOUT single column: title, picture (hits + lyric), then three players stacked; same on phone */
+:root{color-scheme:dark;--bg:#0f1f17;--panel:#173226;--ink:#f3efe3;--mute:#b9c4b5;--gold:#ffc53d;--orange:#ff7a1a}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{max-width:760px;margin:0 auto;padding-block:clamp(24px,4vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+h1{font-size:clamp(32px,7vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 6px;font-weight:800}
+.sub{color:var(--mute);margin:0 0 24px}
+.stage{background:radial-gradient(circle at 85% 18%,#ffe9a8 0 34px,#ffc53d33 35px 60px,transparent 61px),linear-gradient(#123024,#0b1912);border-radius:16px;padding:22px 18px 20px;margin-bottom:28px}
+.hits{display:flex;gap:clamp(8px,3vw,18px);margin-bottom:22px}
+.hit{width:clamp(56px,16vw,84px);aspect-ratio:1;border-radius:50%;background:var(--orange);display:grid;place-items:center;font-weight:800;font-size:clamp(16px,4.5vw,22px);color:#2a1100;transition:transform .08s,background .08s}
+.hit.on{transform:scale(1.15);background:var(--gold)}
+.lyric{font-size:clamp(19px,5vw,26px);font-weight:600;line-height:1.5;color:var(--mute)}
+.lyric span{transition:color .08s}
+.lyric b{font-weight:800}
+.lyric span.on{color:var(--gold)}
+.lyric span.done{color:var(--ink)}
+.card{background:var(--panel);border-radius:14px;padding:16px;margin-bottom:14px}
+.card h2{font-size:19px;margin:0 0 2px}
+.card p{margin:0 0 12px;color:var(--mute);font-size:15px}
+audio{width:100%;display:block}
+.note{color:var(--mute);font-size:14px;margin-top:20px}
+@media(prefers-reduced-motion:reduce){.hit,.lyric span{transition:none}}
+</style>
+
+<div class="band">
+  <h1>TÃ TÃ TÃ TÃ… hoje à noite</h1>
+  <p class="sub">Aperte o play em qualquer faixa. A tela acende cada TÃ e cada sílaba no tempo certo.</p>
+
+  <div class="stage">
+    <div class="hits" id="hits"><div class="hit">TÃ</div><div class="hit">TÃ</div><div class="hit">TÃ</div><div class="hit">TÃ</div></div>
+    <div class="lyric" id="lyric"></div>
+  </div>
+
+  <div class="card">
+    <h2>1. Só a entrada</h2>
+    <p>O estalinho e os 4 TÃs (3 segundos)</p>
+    <audio controls preload="metadata" src="so_entrada_tatata.mp3"></audio>
+  </div>
+  <div class="card">
+    <h2>2. Com bip em cada sílaba</h2>
+    <p>Cante junto: os bips marcam onde entra cada sílaba</p>
+    <audio controls preload="metadata" src="batida_tatata_leao_guia_silabas.mp3"></audio>
+  </div>
+  <div class="card">
+    <h2>3. Batida limpa</h2>
+    <p>Para cantar por cima ou colocar a música original no editor</p>
+    <audio controls preload="metadata" src="batida_tatata_leao_104bpm.mp3"></audio>
+  </div>
+
+  <p class="note">104 BPM. Os TÃs caem em 0,40 / 0,98 / 1,56 / 2,14 s e o "NOI" em 2,71 s. A batida é original; a letra é de "The Lion Sleeps Tonight" (Rei Leão).</p>
+</div>
+
+<script>
+{
+const B=60/104, st=B/4, lead=0.40, v=lead+4*B;
+const hitT=[0,1,2,3].map(k=>lead+k*B);
+const syl=[["Ho",-2],["je à ",-1],["<b>NOI</b>",0],["te ",2],["a",4],["qui ",5],["na ",6],["<b>SEL</b>",8],["va, ",10],["quem ",14],["<b>DOR</b>",16],["me ",18],["é ",19],["o ",20],["le",24],["<b>ÃO</b>",28]];
+const times=syl.map(s=>v+s[1]*st);
+const lyric=document.getElementById('lyric');
+lyric.innerHTML=syl.map(s=>'<span>'+s[0]+'</span>').join('');
+const spans=[...lyric.children], hits=[...document.getElementById('hits').children];
+let cur=null;
+function paint(t){
+  hits.forEach((h,i)=>h.classList.toggle('on',t>=hitT[i]&&t<hitT[i]+0.22));
+  spans.forEach((s,i)=>{const nx=times[i+1]??times[i]+0.8;s.classList.toggle('on',t>=times[i]&&t<nx);s.classList.toggle('done',t>=nx)});
+}
+function loop(){ if(cur&&!cur.paused){paint(cur.currentTime);requestAnimationFrame(loop)} }
+document.querySelectorAll('audio').forEach(a=>{
+  a.addEventListener('play',()=>{document.querySelectorAll('audio').forEach(o=>{if(o!==a)o.pause()});cur=a;requestAnimationFrame(loop)});
+  a.addEventListener('ended',()=>paint(-1));
+});
+paint(-1);
+}
+</script>
