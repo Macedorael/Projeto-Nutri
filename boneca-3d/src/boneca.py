@@ -1,4 +1,4 @@
-"""Boneca estilo "cabeção" (vinil colecionável) inspirada na foto de competição.
+"""Boneca estilo "cabeção" (vinil colecionável: olhos grandes, sem boca) inspirada na foto de competição.
 
 Peças para imprimir separadas (FDM) e encaixar:
   cabeca  - cabeça + cabelo, com furo para o pino do pescoço
@@ -19,8 +19,8 @@ from cad import model
 BASE_R, BASE_H = 25.0, 6.0
 FOLGA = 0.25  # folga radial dos encaixes
 
-HEAD_C = (0.0, 0.0, 75.0)
-HEAD_R = (20.0, 18.0, 19.0)
+HEAD_C = (0.0, 0.0, 76.5)
+HEAD_R = (23.0, 19.5, 21.0)
 NECK_TOP = 57.5
 
 PELE = "#c68a5e"
@@ -62,7 +62,7 @@ def lerp(a, b, t):
 
 
 # ---- poses dos braços (direita dela = -X) -------------------------------
-R_ARM = [(-9.5, 0, 50), (-19.5, -2, 44), (-28, -6, 55)]   # braço erguido com troféu
+R_ARM = [(-9.5, 0, 50), (-20, -2, 44), (-29, -6, 56)]   # braço erguido com troféu
 L_ARM = [(9.5, 0, 50), (16.5, 2, 40), (10.8, -1.5, 33)]   # mão na cintura
 FIST_R = 3.3
 TROPHY_HOLE_R, TROPHY_HOLE_D = 1.6, 4.0
@@ -119,26 +119,48 @@ def corpo_shape():
 # ---- cabeça ------------------------------------------------------------
 def head_skin():
     head = above(ellipsoid(HEAD_C, HEAD_R), NECK_TOP)
-    nose = bd.Pos(0, -17.0, 70.5) * bd.Sphere(1.5)
+    nose = ellipsoid((0, -18.3, 69.0), (1.1, 1.2, 1.8))
     return head + nose
 
 
+def y_band(r_out, r_in, center):
+    """Anel com eixo ao longo de Y (para recortar arcos no rosto)."""
+    ring_ = bd.Cylinder(r_out, 40) - bd.Cylinder(r_in, 40)
+    return bd.Pos(*center) * bd.Rot(90, 0, 0) * ring_
+
+
 def head_eyes():
-    return sum([rod((x, -14.5, 75), (x, -17.4, 75), 3.0) for x in (-7.5, 7.5)], bd.Part())
+    """Olhos grandes e redondos, sobrancelhas e cílios (estilo boneco de vinil)."""
+    eyes = [bd.Pos(x, -14.6, 73.0) * bd.Sphere(4.5) for x in (-9.0, 9.0)]
+    shell = ellipsoid(HEAD_C, tuple(r + 0.7 for r in HEAD_R))
+    brows = []
+    for x in (-9.0, 9.0):
+        arc = y_band(6.6, 5.6, (x, -20, 73.5)) & bd.Pos(x, -20, 77.8) * bd.Box(12, 40, 4, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN))
+        brows.append(shell & arc)
+    lashes = []
+    for sx in (-1, 1):
+        lashes.append(rod((sx * 12.6, -15.9, 75.0), (sx * 15.4, -14.6, 77.0), 0.6))
+        lashes.append(rod((sx * 13.2, -15.5, 73.6), (sx * 16.0, -14.0, 74.6), 0.6))
+    return sum([*eyes, *brows, *lashes], bd.Part())
 
 
 def head_mouth():
-    smile = bd.Pos(0, -16.6, 69.0) * bd.Rot(90, 0, 0) * bd.Torus(4.5, 0.8)
-    return smile & bd.Pos(0, -16.6, 66.0) * bd.Box(14, 8, 6)
+    return bd.Part()  # estilo sem boca
 
 
 def head_hair():
-    cap = ellipsoid(HEAD_C, (21.5, 19.5, 20.5))
-    face = bd.Pos(0, -20, 70.5) * bd.Box(28, 28, 25)
-    cap = above(cap - face, 62)
-    back = bd.Pos(0, 12.5, 40) * bd.Box(28, 6, 34, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN))
-    back = bd.fillet(back.edges().filter_by(bd.Axis.Z), 2.5)
-    return cap + back
+    cx, cy, cz = HEAD_C
+    cap = ellipsoid((cx, cy, cz + 1.5), (24.8, 21.5, 23.0))
+    window = bd.Pos(0, -20, 70.5) * bd.scale(bd.Rot(90, 0, 0) * bd.Cylinder(1, 30), (16.5, 1, 21))
+    part_line = rod((0, -24, cz + 24.5), (0, 2, cz + 24.5), 1.2)  # risca no meio
+    cap = above(cap - window - part_line, 60)
+    locks = []
+    for sx in (-1, 1):  # mechas longas dos lados, com uma leve onda
+        locks.append(ellipsoid((sx * 20.0, 7.5, 61.0), (7.0, 6.5, 17.0)))
+        locks.append(ellipsoid((sx * 22.0, 7.5, 52.0), (5.0, 5.5, 6.5)))
+        locks.append(ellipsoid((sx * 21.5, 7.0, 67.0), (5.5, 6.0, 6.5)))
+    locks.append(ellipsoid((0, 13.5, 60.0), (17.0, 6.0, 17.0)))  # cabelo nas costas
+    return cap + sum(locks, bd.Part())
 
 
 def cabeca_shape():
