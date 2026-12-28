@@ -19,7 +19,7 @@ Funciona no celular e no computador, instala como aplicativo e funciona até sem
 | ✅ **Tarefas** | Todas as tarefas do espaço escolhido. No Pessoal, filtre por Estudos, Academia, Redes ou Casa. |
 | 📅 **Agenda** | Próximas 2 semanas e posts programados. Exporta tudo para a agenda do celular. Tem o botão **🗓️ Planejar a semana**. |
 | 🔁 **Rotina** | Hábitos diários (água, treino, estudar, story…) com sequência de dias 🔥. |
-| 🎬 **Conteúdo** | Quadro das redes: Ideia → Roteiro → Gravado → Editado → Postado. |
+| 🎬 **Posts** | Quadro das redes: Ideia → Roteiro → Gravado → Editado → Postado. |
 | 🎯 **Foco** | Pomodoro (25 min de foco, 5 de pausa) com **uma tarefa só** na tela. |
 
 ### Anotar rápido, do seu jeito
@@ -41,6 +41,15 @@ No dia escolhido (domingo, por padrão, às 19h) o app lembra você e abre um pa
 1. **O que ficou para trás:** escolha o destino de cada tarefa atrasada ou sem data.
 2. **Prioridades da semana:** até 3 por espaço. Elas aparecem na tela Hoje, com bolinha para marcar.
 3. **Quando gravar conteúdo:** escolha os dias e o horário, e o app cria as tarefas com lembrete.
+
+### ✨ Mural dos Sonhos (aba Mural)
+Um lugar fixo para as metas de cada ano, guardadas para sempre:
+- **Palavra do ano e intenção:** a palavra que resume o ano que você quer viver.
+- **Metas do ano:** separadas por área da vida (amor, saúde, carreira e dinheiro, estudos, lar, espiritualidade, viagens, criatividade). Quando uma se realiza, toque nela e marque "Já realizei!". A lua ao lado do título vai enchendo conforme as metas se realizam.
+- **Quadro dos Sonhos:** para os sonhos grandes, os que parecem impossíveis. Cada sonho vira uma polaroid com foto (da galeria ou um print do Pinterest) ou emoji, e um primeiro passo possível.
+- **Carta para o futuro:** fica lacrada até 1º de janeiro do ano seguinte.
+- **Anos:** troque o ano pelos botões, que mostram os anos anteriores e o +. As fases da lua e uma afirmação do dia aparecem no topo.
+As fotos entram no backup (⚙️ → Baixar backup).
 
 ### 🎲 Sorteio de tarefas adiadas
 Para aquelas tarefas que você vive empurrando para depois. Coloque-as no sorteio (tela 🎲 Sorteio,
