@@ -355,6 +355,8 @@ body{background-image:var(--pattern); background-size:var(--pattern-size); backg
 @keyframes pop{from{transform:scale(.92); opacity:.3}}
 .wins{background:var(--surface); border-radius:12px; padding:12px 14px; text-align:center}
 @media (prefers-reduced-motion: reduce){ .draw-card{animation:none} .draw-box.rolling .dice{animation:none} }
+.sug{display:flex; flex-wrap:wrap; gap:8px}
+.sug .fchip{background:var(--surface)}
 </style>
 </head>
 <body>
@@ -397,7 +399,7 @@ const TAGS = [
   {id:'estudos',  nome:'Estudos',  emoji:'📚', palavras:['estudar','estudo','aula','curso','prova','artigo','ler','livro','pos','tcc','revisar','resumo']},
   {id:'academia', nome:'Academia', emoji:'💪', palavras:['treino','treinar','academia','perna','gluteo','cardio','musculacao','corrida','correr','pilates','personal','suplemento']},
   {id:'redes',    nome:'Redes',    emoji:'📱', palavras:['post','postar','reels','reel','story','stories','gravar','editar','tiktok','instagram','insta','legenda','roteiro','publi','youtube','video','carrossel','live','direct']},
-  {id:'casa',     nome:'Casa & vida', emoji:'🏠', palavras:['mae','pai','casa','mercado','medico','dentista','pagar','conta','boleto','aniversario','familia','namorado','farmacia','limpar','lavar']},
+  {id:'casa',     nome:'Casa & vida', emoji:'🏠', palavras:['mae','pai','casa','mercado','medico','dentista','pagar','conta','boleto','aniversario','familia','namorado','farmacia','limpar','lavar','limpeza','faxina','banheiro','cozinha','despensa','dispensa','po','poeira','moveis','louca','roupa','roupas','geladeira','fogao','armario','guarda-roupa','janela','janelas','varrer','aspirar','passar pano','lixo','cama','lencol','toalhas','quintal','plantas','organizar gaveta','gavetas']},
 ];
 const TAG = Object.fromEntries(TAGS.map(a=>[a.id,a]));
 const STAGES = [
@@ -523,6 +525,7 @@ function addFromText(raw){
   const p=parseQuick(raw); const g=guessArea(raw);
   // ordem: #etiqueta escrita > espaço aberto na tela > palavras da frase
   const area=p.area || (space!=='todas'?space:g.area);
+  if(view==='sorteio' && !p.tag && area==='pessoal' && !(g.area==='pessoal'&&g.tag)) g.tag='casa';
   let tag=p.tag || (area==='pessoal' && g.area==='pessoal' ? g.tag : '');
   if(area==='pessoal' && !tag && view==='tarefas' && tagFilter!=='todas') tag=tagFilter;
   const task={id:uid(), title:p.title||raw.trim(), area, tag:area==='pessoal'?tag:'', date:p.date, time:p.time, remind:p.remind, lead:0, repeat:p.repeat, star:p.star, pot:!!p.pot || view==='sorteio', done:false, notes:'', subtasks:[], createdAt:Date.now()};
@@ -790,6 +793,7 @@ function focusRemaining(){ const f=S.focus; return f.endsAt? Math.max(0,Math.rou
 function fmt(s){ return pad(Math.floor(s/60))+':'+pad(s%60); }
 /* ---------- Sorteio: tarefas que você vive adiando ---------- */
 let draw=null;   // {id, rolls}
+const CASA_SUG=[['🚽','Limpar o banheiro'],['🥫','Limpar a despensa'],['🪶','Tirar pó dos móveis'],['🧊','Limpar a geladeira'],['🍳','Limpar o fogão'],['👕','Organizar o guarda-roupa'],['🛏️','Trocar a roupa de cama'],['🪟','Limpar as janelas'],['🗄️','Organizar as gavetas'],['🧺','Dobrar e guardar roupas'],['🪴','Cuidar das plantas'],['🧹','Passar pano na casa']];
 function potTasks(){ return S.tasks.filter(x=>x.pot && !x.done && inSpace(x)); }
 const NUDGES=['Só os primeiros 5 minutos. Depois você decide se continua.','Feito é melhor que perfeito.','Você não precisa terminar, só começar.','Imagina o alívio de riscar essa da lista 😌','Põe o cronômetro e vai. Eu te espero aqui.'];
 function viewSorteio(){
@@ -816,13 +820,17 @@ function viewSorteio(){
       <span class="sub">${pot.length?`Toque no botão e o app escolhe por você uma das ${pot.length} tarefa${pot.length>1?'s':''} que você vive adiando. Sem pensar, só fazer.`:'Coloque aqui as tarefas que você vive empurrando para depois. Quando tiver tempo, é só sortear.'}</span>
       ${pot.length?`<button class="btn big" data-act="draw">🎲 Sortear uma tarefa</button>`:''}
     </div>`;
+  const have=new Set(S.tasks.filter(x=>!x.done).map(x=>norm(x.title)));
+  const sug=CASA_SUG.filter(([,t])=>!have.has(norm(t)));
+  const sugHTML=sug.length?`<section class="block"><h2>🏠 Ideias de casa <span class="count">toque para colocar</span></h2><div class="sug">${sug.map(([e,t])=>`<button class="fchip" data-act="potAdd" data-title="${esc(t)}">${e} ${esc(t)}</button>`).join('')}</div></section>`:'';
   return headerHTML('Sorteio', 'Tarefas que você vive adiando') + `
     <form class="capture" data-form="capture"><input id="cap-sorteio" name="q" autocomplete="off" enterkeyhint="done" placeholder="O que você vive adiando?" aria-label="Colocar tarefa no sorteio"><button>Colocar</button></form>
     <section class="block">${card}</section>
     ${wins?`<section class="block"><div class="wins">🏆 Você já venceu <b>${wins}</b> tarefa${wins>1?'s':''} adiada${wins>1?'s':''} pelo sorteio</div></section>`:''}
     <section class="block"><h2>🫙 No sorteio <span class="count">${pot.length}</span></h2>
       ${pot.length?`<ul class="list">${pot.map(t=>taskHTML(t,{potChip:false,showDate:true})).join('')}</ul><div class="hint">Toque numa tarefa para editar ou tirar do sorteio.</div>`:`<div class="empty">Nada aqui ainda. Exemplos: organizar o armário, ligar pro contador, fazer o curso parado, editar aquele vídeo.</div>`}
-    </section>`;
+    </section>
+    ${sugHTML}`;
 }
 function rollDraw(){
   const pot=potTasks(); if(!pot.length) return;
@@ -1193,6 +1201,7 @@ document.addEventListener('click',e=>{
     case 'focusOn': setFocus(id); break;
     case 'draw': case 'drawAgain': rollDraw(); break;
     case 'drawClose': draw=null; render(); break;
+    case 'potAdd': { const t=b.dataset.title; S.tasks.push({id:uid(), title:t, area:'pessoal', tag:'casa', date:'', time:'', remind:false, lead:0, repeat:'none', star:false, pot:true, done:false, notes:'', subtasks:[], createdAt:Date.now()}); save(); render(); toast('No sorteio ✓', t, null, 1800); break; }
     case 'drawDone': { draw=null; toggleTask(id); toast('Uma a menos! 🏆','Mais uma tarefa adiada vencida.',null,2500); break; }
     case 'drawFocus': { draw=null; setFocus(id); S.focus.endsAt=Date.now()+S.focus.remaining*1000; save(); askNotif(); requestWake(); render(); break; }
     case 'space': space=b.dataset.space; tagFilter='todas'; S.settings.space=space; save(); render(); window.scrollTo(0,0); break;
