@@ -335,6 +335,26 @@ body{background-image:var(--pattern); background-size:var(--pattern-size); backg
 .toast-x{position:absolute; top:10px; right:10px; width:30px; height:30px; border-radius:50%; border:0; display:grid; place-items:center; padding:0;
   background:var(--fill); color:var(--muted); font-size:14px; font-weight:700; line-height:1; cursor:pointer}
 .toast-x:active{transform:scale(.92)}
+/* ===== Sorteio ===== */
+.pot-card{display:flex; align-items:center; gap:12px; background:var(--surface); border-radius:16px; padding:14px 16px}
+.pot-card p{margin:0; flex:1; min-width:0} .pot-card p b{display:block}
+.pot-dice{font-size:1.7rem}
+.draw-box,.draw-card{background:var(--surface); border-radius:20px; padding:24px 18px; display:flex; flex-direction:column; align-items:center; text-align:center; gap:10px}
+.draw-box b{font-size:1.25rem; font-weight:700; min-height:1.5em; overflow-wrap:anywhere}
+.draw-box .sub{max-width:34ch}
+.dice{font-size:3.4rem; line-height:1; display:inline-block}
+.draw-box.rolling .dice{animation:roll .5s linear infinite}
+.draw-box.rolling b{color:var(--accent)}
+@keyframes roll{to{transform:rotate(360deg)}}
+.btn.big{font-size:1.05rem; padding:14px 22px; border-radius:14px}
+.draw-card{border:2px solid var(--area); animation:pop .35s cubic-bezier(.2,1.4,.4,1)}
+.draw-card .lbl2{font-size:.78rem; font-weight:600; color:var(--muted); text-transform:uppercase; letter-spacing:.05em}
+.draw-card b{font-size:1.45rem; font-weight:700; line-height:1.25; overflow-wrap:anywhere}
+.draw-card .meta{justify-content:center}
+.draw-card .banner{text-align:left; width:100%}
+@keyframes pop{from{transform:scale(.92); opacity:.3}}
+.wins{background:var(--surface); border-radius:12px; padding:12px 14px; text-align:center}
+@media (prefers-reduced-motion: reduce){ .draw-card{animation:none} .draw-box.rolling .dice{animation:none} }
 </style>
 </head>
 <body>
@@ -441,7 +461,7 @@ function normalize(){
   const base=seed();
   S.settings=Object.assign(base.settings,S.settings||{});
   S.focus=Object.assign(base.focus,S.focus||{});
-  S.habits=S.habits||[]; S.content=S.content||[]; S.weeks=S.weeks||{};
+  S.habits=S.habits||[]; S.content=S.content||[]; S.weeks=S.weeks||{}; S.potWins=S.potWins||0;
   // versão antiga tinha 6 áreas: converte para os 3 espaços + etiquetas
   const OLD={nutri:['consultorio',''], estudos:['pessoal','estudos'], academia:['pessoal','academia'], redes:['pessoal','redes']};
   for(const x of [...S.tasks, ...S.habits]){
@@ -467,6 +487,7 @@ function parseQuick(raw){
   text=text.replace(/\s#([\p{L}0-9]+)/gu,(m,tag)=>{
     const n=norm(tag); const match=x=>x.id===n||(n.length>=3&&norm(x.nome).replace(/[^a-z]/g,'').startsWith(n));
     if(n==='nutri'||n==='nutricao'){ out.area='consultorio'; return ' '; }
+    if(n==='sorteio'||n==='pote'||n==='enrolo'){ out.pot=true; return ' '; }
     const a=AREAS.find(match); if(a){ out.area=a.id; return ' '; }
     const g=TAGS.find(match); if(g){ out.area='pessoal'; out.tag=g.id; return ' '; }
     return m;
@@ -504,7 +525,7 @@ function addFromText(raw){
   const area=p.area || (space!=='todas'?space:g.area);
   let tag=p.tag || (area==='pessoal' && g.area==='pessoal' ? g.tag : '');
   if(area==='pessoal' && !tag && view==='tarefas' && tagFilter!=='todas') tag=tagFilter;
-  const task={id:uid(), title:p.title||raw.trim(), area, tag:area==='pessoal'?tag:'', date:p.date, time:p.time, remind:p.remind, lead:0, repeat:p.repeat, star:p.star, done:false, notes:'', subtasks:[], createdAt:Date.now()};
+  const task={id:uid(), title:p.title||raw.trim(), area, tag:area==='pessoal'?tag:'', date:p.date, time:p.time, remind:p.remind, lead:0, repeat:p.repeat, star:p.star, pot:!!p.pot || view==='sorteio', done:false, notes:'', subtasks:[], createdAt:Date.now()};
   S.tasks.push(task); save();
   const bits=[lbl(AREA[task.area])+(task.tag?' › '+TAG[task.tag].nome:'')]; if(task.date) bits.push(dayLabel(task.date)); if(task.time) bits.push(task.time+' com lembrete'); if(task.repeat!=='none') bits.push(REPEAT_LABEL[task.repeat]);
   toast('Anotado ✓', task.title+' · '+bits.join(' · '), [{l:'Editar', f:()=>openTask(task.id)}], 3500);
@@ -529,7 +550,7 @@ function toggleTask(id){
     t.history=(t.history||0)+1; t.prevDate=t.date; t.lastDone=today(); t.date=nextDate(t); t.notified=false; (t.subtasks||[]).forEach(s=>s.d=false);
     save(); render(); celebrate(); toast('Feito! 🎉','Próxima: '+dayLabel(t.date)+(t.time?' às '+t.time:''),null,2500); return;
   }
-  t.done=!t.done; t.doneAt=t.done?Date.now():null; save(); render(); if(t.done) celebrate();
+  t.done=!t.done; t.doneAt=t.done?Date.now():null; if(t.pot) S.potWins=Math.max(0,(S.potWins||0)+(t.done?1:-1)); save(); render(); if(t.done) celebrate();
 }
 function undoRepeat(id){ const t=S.tasks.find(x=>x.id===id); if(!t) return; t.date=t.prevDate||today(); t.lastDone=''; t.history=Math.max(0,(t.history||1)-1); t.notified=true; save(); render(); }
 let undoBuf=null;
@@ -545,6 +566,7 @@ function taskHTML(t, opts={}){
   if(opts.showArea ?? space==='todas') meta.push(`<span class="chip area">${ico(a)} ${esc(a.nome)}</span>`);
   if(t.tag && TAG[t.tag]) meta.push(`<span class="chip">${TAG[t.tag].emoji} ${esc(TAG[t.tag].nome)}</span>`);
   if(t.star) meta.push('<span class="chip star">⭐ Prioridade</span>');
+  if(t.pot && opts.potChip!==false) meta.push('<span class="chip">🎲 No sorteio</span>');
   if(late) meta.push(`<span class="chip late">⚠️ Atrasada · ${esc(dayLabel(t.date))}</span>`);
   else if(t.date && opts.showDate!==false) meta.push(`<span class="chip">📅 ${esc(dayLabel(t.date))}</span>`);
   if(t.time) meta.push(`<span class="chip">${t.remind?'🔔':'🕒'} ${t.time}</span>`);
@@ -603,6 +625,11 @@ function goalsHTML(){
   if(!list.length) return '';
   return `<section class="block"><h2>🎯 Metas da semana</h2><div class="goals">${list.map(({a,x,i})=>`<div class="goal ${x.d?'done':''}" style="--area:var(--a-${a.id})"><button data-act="goal" data-area="${a.id}" data-i="${i}" aria-label="${x.d?'Desmarcar':'Concluir'} meta: ${esc(x.t)}">${x.d?'✓':''}</button><span>${esc(x.t)}</span>${space==='todas'?`<small>${ico(a)}</small>`:''}</div>`).join('')}</div></section>`;
 }
+function potCardHTML(){
+  const n=S.tasks.filter(x=>x.pot && !x.done && inSpace(x)).length;
+  if(!n) return `<section class="block"><button class="more" data-act="goto" data-view="sorteio"><span>🎲 Sorteio de tarefas adiadas</span><span>Abrir</span></button></section>`;
+  return `<section class="block"><div class="pot-card"><span class="pot-dice" aria-hidden="true">🎲</span><p><b>Tem um tempinho?</b><span class="sub">${n} tarefa${n>1?'s':''} esperando no sorteio</span></p><button class="btn small" data-act="goto" data-view="sorteio">Sortear</button></div></section>`;
+}
 function planBannerHTML(){
   const wd=new Date().getDay();
   const show=!weekPlanned() && (wd===S.settings.weekDay || wd===1);
@@ -619,7 +646,7 @@ function viewHoje(){
   const late=all.filter(x=>!x.done && x.date && x.date<t).sort(sortTasks);
   const stars=pend.filter(x=>x.star);
   const others=pend.filter(x=>!x.star);
-  const inbox=all.filter(x=>!x.done && !x.date);
+  const inbox=all.filter(x=>!x.done && !x.date && !x.pot);
   const total=todays.length+repDone.length, ok=done.length+repDone.length, pct=total?Math.round(ok/total*100):0;
   const nowHM=pad(d.getHours())+':'+pad(d.getMinutes());
   const next=pend.filter(x=>x.time&&x.time>=nowHM).sort(sortTasks)[0] || pend.filter(x=>x.time).sort(sortTasks)[0];
@@ -640,6 +667,7 @@ function viewHoje(){
       ${total?`<div class="bar" style="margin-top:6px"><span style="width:${pct}%"></span></div>`:''}</div></section>
     ${late.length?`<section class="block"><button class="more" data-act="allToToday"><span>⚠️ ${late.length} atrasada${late.length>1?'s':''}</span><span>Passar para hoje</span></button></section>`:''}
     ${starsHTML}
+    ${potCardHTML()}
     ${goalsHTML()}
     ${restN?`<section class="block"><button class="more" data-act="toggleRest"><span>📋 Resto do dia e sem data · ${restN}</span><span>${showRest?'Esconder':'Ver'}</span></button>
       ${showRest?listHTML(others,{showDate:false})+(inbox.length?`<h2 style="margin-top:8px">📥 Sem data</h2>`+listHTML(inbox):''):''}</section>`:''}`;
@@ -667,6 +695,7 @@ function viewHoje(){
   ${starsHTML}
   ${goalsHTML()}
   ${rest}
+  ${potCardHTML()}
   ${habits.length?`<section class="block"><h2>🔁 Rotina de hoje</h2><div class="habit-strip">${hb}</div></section>`:''}
   ${inbox.length?`<section class="block"><h2>📥 Sem data <span class="count">${inbox.length}</span></h2>
     <div class="sub">Coisas anotadas sem dia. Dê uma data para não esquecer.</div>${listHTML(inbox.slice(0,5))}
@@ -759,6 +788,59 @@ const MODES={foco:25*60, pausa:5*60, longa:15*60};
 let tick=null;
 function focusRemaining(){ const f=S.focus; return f.endsAt? Math.max(0,Math.round((f.endsAt-Date.now())/1000)) : f.remaining; }
 function fmt(s){ return pad(Math.floor(s/60))+':'+pad(s%60); }
+/* ---------- Sorteio: tarefas que você vive adiando ---------- */
+let draw=null;   // {id, rolls}
+function potTasks(){ return S.tasks.filter(x=>x.pot && !x.done && inSpace(x)); }
+const NUDGES=['Só os primeiros 5 minutos. Depois você decide se continua.','Feito é melhor que perfeito.','Você não precisa terminar, só começar.','Imagina o alívio de riscar essa da lista 😌','Põe o cronômetro e vai. Eu te espero aqui.'];
+function viewSorteio(){
+  const pot=potTasks(); const cur=draw&&S.tasks.find(x=>x.id===draw.id&&!x.done);
+  const wins=S.potWins||0;
+  const card = cur ? `<div class="draw-card" style="--area:var(--a-${cur.area})">
+      <span class="lbl2">A sorteada foi</span>
+      <b id="draw-title">${esc(cur.title)}</b>
+      <span class="meta"><span class="chip area">${ico(AREA[cur.area])} ${esc(AREA[cur.area].nome)}</span>${(cur.subtasks||[]).length?`<span class="chip">☑️ ${(cur.subtasks||[]).filter(s=>s.d).length}/${cur.subtasks.length}</span>`:''}</span>
+      <span class="sub">${NUDGES[(draw.rolls+cur.title.length)%NUDGES.length]}</span>
+      <div class="row-btns">
+        <button class="btn" data-act="drawFocus" data-id="${cur.id}">▶️ Fazer agora · 25 min</button>
+        <button class="btn ghost" data-act="drawDone" data-id="${cur.id}">✓ Já fiz!</button>
+      </div>
+      <div class="row-btns">
+        <button class="btn small ghost" data-act="drawAgain">🔄 Sortear outra</button>
+        <button class="btn small ghost" data-act="drawClose">Hoje não</button>
+      </div>
+      ${draw.rolls>=3?`<div class="banner warn"><p>Já foram ${draw.rolls} sorteios 😅 Que tal aceitar essa e fazer só 5 minutos?</p></div>`:''}
+    </div>`
+    : `<div class="draw-box">
+      <span class="dice" id="dice" aria-hidden="true">🎲</span>
+      <b>${pot.length?'Tem um tempinho livre?':'O sorteio está vazio'}</b>
+      <span class="sub">${pot.length?`Toque no botão e o app escolhe por você uma das ${pot.length} tarefa${pot.length>1?'s':''} que você vive adiando. Sem pensar, só fazer.`:'Coloque aqui as tarefas que você vive empurrando para depois. Quando tiver tempo, é só sortear.'}</span>
+      ${pot.length?`<button class="btn big" data-act="draw">🎲 Sortear uma tarefa</button>`:''}
+    </div>`;
+  return headerHTML('Sorteio', 'Tarefas que você vive adiando') + `
+    <form class="capture" data-form="capture"><input id="cap-sorteio" name="q" autocomplete="off" enterkeyhint="done" placeholder="O que você vive adiando?" aria-label="Colocar tarefa no sorteio"><button>Colocar</button></form>
+    <section class="block">${card}</section>
+    ${wins?`<section class="block"><div class="wins">🏆 Você já venceu <b>${wins}</b> tarefa${wins>1?'s':''} adiada${wins>1?'s':''} pelo sorteio</div></section>`:''}
+    <section class="block"><h2>🫙 No sorteio <span class="count">${pot.length}</span></h2>
+      ${pot.length?`<ul class="list">${pot.map(t=>taskHTML(t,{potChip:false,showDate:true})).join('')}</ul><div class="hint">Toque numa tarefa para editar ou tirar do sorteio.</div>`:`<div class="empty">Nada aqui ainda. Exemplos: organizar o armário, ligar pro contador, fazer o curso parado, editar aquele vídeo.</div>`}
+    </section>`;
+}
+function rollDraw(){
+  const pot=potTasks(); if(!pot.length) return;
+  const prev=draw&&draw.id; let pick=pot[Math.floor(Math.random()*pot.length)];
+  if(pot.length>1) while(pick.id===prev) pick=pot[Math.floor(Math.random()*pot.length)];
+  const rolls=(draw?draw.rolls:0)+1;
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(reduce||pot.length<2){ draw={id:pick.id, rolls}; render(); return; }
+  // "roleta": mostra títulos passando rápido antes de parar na sorteada
+  draw=null; render();
+  const box=document.querySelector('.draw-box'); if(!box){ draw={id:pick.id, rolls}; render(); return; }
+  box.classList.add('rolling'); const label=box.querySelector('b'); const sub=box.querySelector('.sub'); const btn=box.querySelector('.btn'); if(btn) btn.disabled=true; if(sub) sub.textContent='Sorteando…';
+  let i=0, delay=60;
+  const step=()=>{ label.textContent=pot[i%pot.length].title; i++; delay*=1.12;
+    if(delay<380) setTimeout(step,delay); else { draw={id:pick.id, rolls}; render(); try{ navigator.vibrate&&navigator.vibrate([20,40,20]); }catch(e){} } };
+  step();
+}
+
 function viewFoco(){
   const f=S.focus; const task=S.tasks.find(x=>x.id===f.taskId && !x.done);
   const pend=S.tasks.filter(x=>inSpace(x) && !x.done && (!x.date || x.date<=today())).sort((a,b)=>(b.star-a.star)||sortTasks(a,b));
@@ -775,6 +857,7 @@ function viewFoco(){
     </div>
     <div class="hint">Celular longe, uma aba só. Se lembrar de outra coisa, anote no + e volte.</div>
   </div></section>
+  <section class="block"><button class="more" data-act="goto" data-view="sorteio"><span>🎲 Não sabe por onde começar? Sorteie uma tarefa adiada</span><span>Abrir</span></button></section>
   <section class="block"><h2>O que fazer agora?</h2>
     ${pend.length?`<ul class="list">${pend.slice(0,12).map(t=>`<li class="task" style="--area:var(--a-${t.area})"><button class="t-body" data-act="focusOn" data-id="${t.id}"><span class="t-title">${f.taskId===t.id?'🎯 ':''}${esc(t.title)}</span><span class="meta"><span class="chip area">${ico(AREA[t.area])} ${AREA[t.area].nome}</span>${t.star?'<span class="chip star">⭐</span>':''}</span></button></li>`).join('')}</ul>`:'<div class="empty">Nada pendente para hoje. Aproveita! 🌿</div>'}
   </section>`;
@@ -799,7 +882,7 @@ function startTick(){
 
 /* ================== Render ================== */
 function render(){
-  const views={hoje:viewHoje, tarefas:viewTarefas, agenda:viewAgenda, rotina:viewRotina, conteudo:viewConteudo, foco:viewFoco};
+  const views={hoje:viewHoje, tarefas:viewTarefas, agenda:viewAgenda, rotina:viewRotina, conteudo:viewConteudo, foco:viewFoco, sorteio:viewSorteio};
   if(space==='todas') document.documentElement.removeAttribute('data-space'); else document.documentElement.setAttribute('data-space',space);
   document.documentElement.toggleAttribute('data-clean', !!S.settings.clean);
   setTimeout(()=>{ const tc=document.querySelector('meta[name=theme-color]'); if(tc) tc.content=getComputedStyle(document.body).backgroundColor; },400);
@@ -842,6 +925,7 @@ function drawTaskForm(){
   <label class="toggle"><input type="checkbox" id="f-remind" ${t.remind?'checked':''}> 🔔 Me lembrar
     <select id="f-lead" style="margin-left:auto; background:transparent; border:0">${Object.entries(LEAD_LABEL).map(([k,l])=>`<option value="${k}" ${+k===+t.lead?'selected':''}>${l}</option>`).join('')}</select></label>
   <label class="toggle"><input type="checkbox" id="f-star" ${t.star?'checked':''}> ⭐ Prioridade do dia</label>
+  <label class="toggle"><input type="checkbox" id="f-pot" ${t.pot?'checked':''}> 🎲 Colocar no sorteio (tarefa que eu vivo adiando)</label>
   <div class="field"><span class="lbl">Passo a passo (quebra a tarefa em pedacinhos)</span>
     <div class="sublist">${t.subtasks.map((s,i)=>`<div class="subitem"><input type="checkbox" class="toggle-sub" data-i="${i}" ${s.d?'checked':''} aria-label="Concluir passo"><input type="text" class="sub-t" data-i="${i}" value="${esc(s.t)}" aria-label="Passo ${i+1}" style="background:var(--bg); border:1px solid var(--line); border-radius:10px; padding:8px 10px"><button type="button" class="mini" data-dlg="delSub" data-i="${i}" aria-label="Remover passo">✕</button></div>`).join('')}
     <div class="subitem"><input type="text" id="f-newsub" placeholder="+ Adicionar passo" style="background:var(--bg); border:1px solid var(--line); border-radius:10px; padding:8px 10px"><button type="button" class="mini" data-dlg="addSub">Adicionar</button></div></div></div>
@@ -853,7 +937,7 @@ function readTaskForm(){
   const g=id=>document.getElementById(id);
   editing.title=g('f-title').value.trim(); editing.area=g('f-area').value; editing.tag=(editing.area==='pessoal'&&g('f-tag'))?g('f-tag').value:''; editing.repeat=g('f-repeat').value;
   editing.date=g('f-date').value; editing.time=g('f-time').value; editing.remind=g('f-remind').checked; editing.lead=+g('f-lead').value;
-  editing.star=g('f-star').checked; editing.notes=g('f-notes').value;
+  editing.star=g('f-star').checked; editing.pot=g('f-pot').checked; editing.notes=g('f-notes').value;
   document.querySelectorAll('.sub-t').forEach(el=>{ editing.subtasks[+el.dataset.i].t=el.value; });
   document.querySelectorAll('.toggle-sub').forEach(el=>{ editing.subtasks[+el.dataset.i].d=el.checked; });
   const ns=g('f-newsub').value.trim(); if(ns){ editing.subtasks.push({t:ns,d:false}); }
@@ -1107,6 +1191,10 @@ document.addEventListener('click',e=>{
     case 'toToday': { const k=S.tasks.find(x=>x.id===id); k.date=today(); k.notified=false; save(); render(); break; }
     case 'allToToday': S.tasks.forEach(k=>{ if(inSpace(k)&&!k.done&&k.date&&k.date<today()){ k.date=today(); k.notified=false; }}); save(); render(); break;
     case 'focusOn': setFocus(id); break;
+    case 'draw': case 'drawAgain': rollDraw(); break;
+    case 'drawClose': draw=null; render(); break;
+    case 'drawDone': { draw=null; toggleTask(id); toast('Uma a menos! 🏆','Mais uma tarefa adiada vencida.',null,2500); break; }
+    case 'drawFocus': { draw=null; setFocus(id); S.focus.endsAt=Date.now()+S.focus.remaining*1000; save(); askNotif(); requestWake(); render(); break; }
     case 'space': space=b.dataset.space; tagFilter='todas'; S.settings.space=space; save(); render(); window.scrollTo(0,0); break;
     case 'tag': tagFilter=b.dataset.tag; render(); break;
     case 'showDone': showDone=!showDone; render(); break;
@@ -1145,7 +1233,7 @@ document.addEventListener('visibilitychange',()=>{ if(!document.hidden){ checkRe
 
 /* ================== Início ================== */
 load(); applyTheme(); space=S.settings.space||'todas';
-const h=(location.hash||'').slice(1); if(['hoje','tarefas','agenda','rotina','conteudo','foco'].includes(h)) view=h;
+const h=(location.hash||'').slice(1); if(['hoje','tarefas','agenda','rotina','conteudo','foco','sorteio'].includes(h)) view=h;
 render(); startTick(); checkReminders(); setInterval(checkReminders, 15000);
 let lastDay=today(); setInterval(()=>{ if(today()!==lastDay){ lastDay=today(); render(); } }, 60000);
 if('serviceWorker' in navigator && location.protocol!=='file:'){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
