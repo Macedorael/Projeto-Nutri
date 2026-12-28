@@ -18,7 +18,7 @@ Funciona no celular e no computador, instala como aplicativo e funciona até sem
 | ☀️ **Hoje** | Só o que importa hoje: progresso do dia, **Foco do dia (máx. 3 prioridades)**, tarefas atrasadas (com botão "passar para hoje"), rotina e o que ficou sem data. |
 | ✅ **Tarefas** | Todas as tarefas do espaço escolhido. No Pessoal, filtre por Estudos, Academia, Redes ou Casa. |
 | 📅 **Agenda** | Próximas 2 semanas e posts programados. Exporta tudo para a agenda do celular. Tem o botão **🗓️ Planejar a semana**. |
-| 🔁 **Rotina** | Hábitos diários (água, treino, estudar, story…) com sequência de dias 🔥. |
+| 🌷 **Jardim** | Hábitos diários (água, treino, estudar, story…) com sequência de dias 🔥. |
 | 🎬 **Posts** | Quadro das redes: Ideia → Roteiro → Gravado → Editado → Postado. |
 | 🎯 **Foco** | Pomodoro (25 min de foco, 5 de pausa) com **uma tarefa só** na tela. |
 
@@ -41,6 +41,18 @@ No dia escolhido (domingo, por padrão, às 19h) o app lembra você e abre um pa
 1. **O que ficou para trás:** escolha o destino de cada tarefa atrasada ou sem data.
 2. **Prioridades da semana:** até 3 por espaço. Elas aparecem na tela Hoje, com bolinha para marcar.
 3. **Quando gravar conteúdo:** escolha os dias e o horário, e o app cria as tarefas com lembrete.
+
+### ✦ Estrelas acesas
+Cada tarefa concluída, hábito regado ou conquista guardada acende uma estrela. A tela Hoje mostra "✦ N hoje".
+Toque nesse selo (ou no Mural, em "Seu mês em estrelas") para ver o **resumo do mês**, no formato de story:
+uma constelação com uma estrela para cada dia em que você brilhou, os números do mês e o seu dia mais brilhante.
+
+### 🌷 Jardim (antes "Rotina")
+Cada hábito é uma plantinha: semente, broto, mudinha, botão, florzinha e em flor ✦, conforme as regas dos últimos 30 dias.
+Sem água por 3 dias, ela fica com sede (murcha um pouco), mas nunca morre.
+
+### Abertura
+Ao abrir o app aparece, por 2 segundos, a estrela da manhã com o seu nome, a lua do dia, uma frase e as estrelas do mês. Um toque pula a abertura.
 
 ### ✨ Mural dos Sonhos (aba Mural)
 Um lugar fixo para as metas de cada ano, guardadas para sempre:
