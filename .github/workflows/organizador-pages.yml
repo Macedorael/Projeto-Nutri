@@ -21,16 +21,24 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  publicar:
+  # 1) empacota a pasta organizador/
+  empacotar:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:
           path: organizador
+
+  # 2) publica o pacote (em etapa separada: dá tempo do GitHub registrar o pacote,
+  #    o que evita o erro intermitente 'No artifacts named "github-pages" were found')
+  publicar:
+    needs: empacotar
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
       - id: deploy
         uses: actions/deploy-pages@v4
