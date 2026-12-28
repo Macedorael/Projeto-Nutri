@@ -42,6 +42,13 @@ No dia escolhido (domingo, por padrão, às 19h) o app lembra você e abre um pa
 2. **Prioridades da semana:** até 3 por espaço. Elas aparecem na tela Hoje, com bolinha para marcar.
 3. **Quando gravar conteúdo:** escolha os dias e o horário, e o app cria as tarefas com lembrete.
 
+### 🎲 Sorteio de tarefas adiadas
+Para aquelas tarefas que você vive empurrando para depois. Coloque-as no sorteio (tela 🎲 Sorteio,
+o interruptor "Colocar no sorteio" ao editar uma tarefa, ou `#sorteio` no fim da anotação).
+Quando tiver um tempinho, toque em **Sortear uma tarefa**: o app escolhe uma por você.
+Aí é só **Fazer agora** (já liga o cronômetro de 25 min), **Já fiz!**, **Sortear outra** ou **Hoje não**.
+O app conta quantas tarefas adiadas você já venceu. O atalho aparece na tela Hoje e no modo Foco.
+
 ### Tela limpa
 Em ⚙️ → **Tela limpa**, o app esconde explicações e avisos. A tela Hoje mostra só o próximo
 compromisso, as atrasadas (num botão), as 3 prioridades e as metas da semana. O resto fica num botão "Ver".
