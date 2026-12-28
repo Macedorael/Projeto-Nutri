@@ -431,6 +431,32 @@ body{background-image:var(--pattern); background-size:var(--pattern-size); backg
 .m-stars .g{background:var(--m-gold); box-shadow:0 0 6px var(--m-gold)}
 .m-stars .sp.g{box-shadow:none}
 @media (prefers-reduced-motion: reduce){ .m-stars i{animation:none; opacity:.7} }
+/* ===== Mural: passos, lua, numerologia, pote, retrospectiva, salvar online ===== */
+.m-steps{font-size:.74rem; font-weight:700; opacity:.75}
+.polaroid .m-steps{font-family:var(--font-body); color:#6B4F86}
+.st-sent{font-size:.75rem; font-weight:700; color:var(--ok); white-space:nowrap}
+.m-ritual{width:100%; display:flex; gap:14px; align-items:center; text-align:left; border:1px solid var(--m-line); background:var(--m-card); color:var(--m-ink); border-radius:20px; padding:16px; -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px)}
+.m-ritual.retro{background:linear-gradient(120deg,rgb(246 193 214 / .55),rgb(228 207 246 / .55),rgb(246 224 174 / .55))}
+.m-nextmoon{color:var(--m-soft); font-size:.92rem; text-align:center; padding:6px}
+.m-diary{background:var(--m-card); border:1px solid var(--m-line); border-radius:16px; padding:10px 14px; color:var(--m-ink)}
+.m-diary summary{cursor:pointer; font-weight:600}
+.m-dentry{padding:8px 0; border-top:.5px solid var(--m-line)} .m-dentry span{font-weight:600; font-size:.88rem; color:var(--m-soft)}
+.m-dentry ul{margin:4px 0 0; padding-left:1.2em}
+.m-py{width:100%; display:flex; gap:14px; align-items:center; text-align:left; border:1px solid var(--m-line); background:var(--m-card); color:var(--m-ink); border-radius:20px; padding:14px 16px}
+.m-pyn{flex:none; width:46px; height:46px; border-radius:50%; display:grid; place-items:center; font-family:"Cormorant Garamond",Georgia,serif; font-size:1.8rem; font-weight:600; color:#fff; background:linear-gradient(135deg,#C77DDB,#E0709E)}
+.m-special{border-radius:20px; padding:16px; text-align:center; color:#3B2457; background:linear-gradient(120deg,#FBD3E6,#E4CFF6,#FCE7B8); box-shadow:0 8px 24px rgb(160 80 160 / .25)}
+.m-jar{display:flex; flex-direction:column; gap:10px; background:var(--m-card); border:1px solid var(--m-line); border-radius:20px; padding:16px; -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px)}
+.m-jar svg{width:120px; align-self:center}
+.m-jar .lid{fill:#D9A9C8} .m-jar .glass{fill:rgb(255 255 255 / .35); stroke:var(--m-soft); stroke-width:1.5}
+.m-jar .s1{fill:var(--m-gold)} .m-jar .s2{fill:#E0709E}
+.m-jar .capture{margin-top:0}
+.m-wins{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:6px}
+.m-wins li{background:var(--surface); color:var(--fg); border-radius:12px; padding:10px 12px; display:flex; gap:10px}
+.m-wins li span{flex:none; font-size:.78rem; font-weight:700; color:var(--muted); min-width:44px}
+.m-done-list{display:flex; flex-direction:column; gap:6px; background:var(--surface); border-radius:12px; padding:12px}
+.m-carry{display:flex; flex-direction:column; gap:8px}
+.sync-box{display:flex; flex-direction:column; gap:10px; background:var(--surface); border-radius:12px; padding:12px}
+.sync-box .field input{background:var(--bg)}
 </style>
 </head>
 <body>
@@ -538,7 +564,7 @@ function normalize(){
   const base=seed();
   S.settings=Object.assign(base.settings,S.settings||{});
   S.focus=Object.assign(base.focus,S.focus||{});
-  S.habits=S.habits||[]; S.content=S.content||[]; S.weeks=S.weeks||{}; S.potWins=S.potWins||0; S.vision=Object.assign({years:{}, dreams:[]}, S.vision||{});
+  S.habits=S.habits||[]; S.content=S.content||[]; S.weeks=S.weeks||{}; S.potWins=S.potWins||0; S.vision=Object.assign({years:{}, dreams:[], moon:[]}, S.vision||{}); S.vision.moon=S.vision.moon||[];
   // versão antiga tinha 6 áreas: converte para os 3 espaços + etiquetas
   const OLD={nutri:['consultorio',''], estudos:['pessoal','estudos'], academia:['pessoal','academia'], redes:['pessoal','redes']};
   for(const x of [...S.tasks, ...S.habits]){
@@ -547,7 +573,7 @@ function normalize(){
   }
   if(!['todas',...AREAS.map(a=>a.id)].includes(S.settings.space)) S.settings.space='todas';
 }
-function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){ toast('Não consegui salvar','O armazenamento do navegador está bloqueado. Faça um backup em ⚙️.'); } }
+function save(raw){ if(!raw) S.updatedAt=Date.now(); try{ localStorage.setItem(KEY, JSON.stringify(S)); if(!raw) syncSoon(); }catch(e){ toast('Não consegui salvar','O armazenamento do navegador está bloqueado. Faça um backup em ⚙️.'); } }
 
 /* ================== Captura rápida (entende português) ================== */
 function hasWord(n,p){ return new RegExp('(^|[^a-z])'+p+'([^a-z]|$)').test(n); }
@@ -628,8 +654,10 @@ function toggleTask(id){
     t.history=(t.history||0)+1; t.prevDate=t.date; t.lastDone=today(); t.date=nextDate(t); t.notified=false; (t.subtasks||[]).forEach(s=>s.d=false);
     save(); render(); celebrate(); toast('Feito! 🎉','Próxima: '+dayLabel(t.date)+(t.time?' às '+t.time:''),null,2500); return;
   }
-  t.done=!t.done; t.doneAt=t.done?Date.now():null; if(t.pot) S.potWins=Math.max(0,(S.potWins||0)+(t.done?1:-1)); save(); render(); if(t.done) celebrate();
+  t.done=!t.done; t.doneAt=t.done?Date.now():null; if(t.stepRef) syncStepFromTask(t); if(t.pot) S.potWins=Math.max(0,(S.potWins||0)+(t.done?1:-1)); save(); render(); if(t.done) celebrate();
 }
+function stepOwner(ref){ if(ref.kind==='goal'){ const yd=S.vision.years[ref.y]; return yd&&yd.goals.find(g=>g.id===ref.id); } return S.vision.dreams.find(d=>d.id===ref.id); }
+function syncStepFromTask(t){ const o=stepOwner(t.stepRef); const st=o&&(o.steps||[]).find(x=>x.task===t.id); if(st) st.d=!!t.done; }
 function undoRepeat(id){ const t=S.tasks.find(x=>x.id===id); if(!t) return; t.date=t.prevDate||today(); t.lastDone=''; t.history=Math.max(0,(t.history||1)-1); t.notified=true; save(); render(); }
 let undoBuf=null;
 function deleteTask(id){
@@ -946,24 +974,110 @@ function yearData(y){ return S.vision.years[y]||(S.vision.years[y]={word:'',inte
 function imgKey(id){ return KEY+':img:'+id; }
 function imgSrc(id){ try{ return id?localStorage.getItem(imgKey(id))||'':''; }catch(e){ return ''; } }
 function moonProgress(done,total){ if(!total) return '🌑'; return ['🌑','🌒','🌓','🌔','🌕'][Math.round(done/total*4)]; }
+function moonAge(d=new Date()){ const syn=29.530588853, ref=Date.UTC(2000,0,6,18,14); return (((d-ref)/864e5)%syn+syn)%syn; }
+function moonRitual(){ const a=moonAge(); if(a<1.6||a>27.9) return 'nova'; if(Math.abs(a-14.77)<1.6) return 'cheia'; return null; }
+function moonCycle(){ return Math.round((Date.now()-Date.UTC(2000,0,6,18,14))/864e5/29.530588853); }
+function daysTo(target){ const a=moonAge(); return Math.round(((target-a)%29.53+29.53)%29.53); }
+const SIGNS=[[1,20,'♑','Capricórnio'],[2,19,'♒','Aquário'],[3,20,'♓','Peixes'],[4,20,'♈','Áries'],[5,20,'♉','Touro'],[6,20,'♊','Gêmeos'],[7,22,'♋','Câncer'],[8,22,'♌','Leão'],[9,22,'♍','Virgem'],[10,22,'♎','Libra'],[11,21,'♏','Escorpião'],[12,21,'♐','Sagitário'],[12,31,'♑','Capricórnio']];
+function signOf(ds){ if(!ds) return ['♊','Gêmeos']; const [,m,d]=ds.split('-').map(Number); for(const [mm,dd,g,n] of SIGNS) if(m<mm||(m===mm&&d<=dd)) return [g,n]; return ['♑','Capricórnio']; }
+const PY=['','Começos: plante sementes novas e confie em você','Parcerias: paciência, conexões e cooperação','Expressão: criatividade, alegria e comunicação','Construção: base sólida, rotina e esforço','Mudança: liberdade, movimento e novidades','Amor e lar: família, cuidado e responsabilidade','Mergulho interior: estudo, espiritualidade e silêncio','Colheita: prosperidade, poder pessoal e conquistas','Encerramento: soltar, perdoar e fechar ciclos'];
+function personalYear(y){ const b=S.settings.birth; if(!b) return 0; const [,m,d]=b.split('-'); let n=[...(d+m+String(y))].reduce((s,c)=>s+(+c),0); while(n>9) n=[...String(n)].reduce((s,c)=>s+(+c),0); return n; }
+function specialBanner(){
+  const b=S.settings.birth, t=new Date(), md=(t.getMonth()+1)*100+t.getDate(), nm=S.settings.name||'';
+  if(b){ const [,m,d]=b.split('-').map(Number); if(t.getMonth()+1===m&&t.getDate()===d){ if(S.settings.lastBday!==today()){ S.settings.lastBday=today(); save(); setTimeout(starBurst,500); } return `<section class="block"><div class="m-special">🎂 <b>Feliz aniversário${nm?', '+esc(nm):''}!</b><br>Um novo ciclo começa hoje. Que ele seja leve, iluminado e cheio de sonhos realizados. ✨</div></section>`; } }
+  if(md>=521&&md<=620&&signOf(b)[1]==='Gêmeos') return `<section class="block"><div class="m-special">☀️ <b>Temporada de Gêmeos!</b><br>O sol está no seu signo: fase de energia, ideias e conversas. Ótima hora para começar algo novo.</div></section>`;
+  return '';
+}
+function moonSectionHTML(){
+  const r=moonRitual(); const cyc=moonCycle();
+  const done=r&&S.vision.moon.find(e=>e.type===r&&e.cycle===cyc);
+  const card=r?`<button class="m-ritual" data-act="mMoon"><span class="m-env">${r==='nova'?'🌑':'🌕'}</span><span><b>${r==='nova'?'Ritual da Lua Nova':'Ritual da Lua Cheia'}</b><br>${done?'Feito neste ciclo ✓ Toque para reler ou completar.':(r==='nova'?'Escreva 3 intenções para este ciclo.':'O que floresceu? Escreva sua gratidão.')}</span></button>`
+    :`<div class="m-nextmoon">🌕 Lua cheia em ${daysTo(14.77)} dia${daysTo(14.77)===1?'':'s'} · 🌑 Lua nova em ${daysTo(29.53)} dia${daysTo(29.53)===1?'':'s'}</div>`;
+  const diary=S.vision.moon.slice().sort((a,b)=>b.date.localeCompare(a.date));
+  return `<section class="block"><div class="m-h"><h2>Rituais da Lua</h2><span class="m-prog">${diary.length} no diário lunar</span></div>${card}
+    ${diary.length?`<details class="m-diary"><summary>📖 Diário lunar</summary>${diary.map(e=>`<div class="m-dentry"><span>${e.type==='nova'?'🌑':'🌕'} ${new Date(e.date+'T12:00').toLocaleDateString('pt-BR',{day:'numeric',month:'long',year:'numeric'})}</span><ul>${e.items.filter(Boolean).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')}</details>`:''}</section>`;
+}
+function openMoon(){
+  const r=moonRitual()||'nova'; const cyc=moonCycle(); const ex=S.vision.moon.find(e=>e.type===r&&e.cycle===cyc)||{items:[]};
+  mEdit={type:'moon', r, cyc}; dlgForm.dataset.kind='mmoon';
+  const labels=r==='nova'?['Intenção 1','Intenção 2','Intenção 3']:['O que floresceu neste ciclo?','Sou grata por…','O que eu solto agora?'];
+  dlgForm.innerHTML=`<div class="modal-h"><h2>${r==='nova'?'🌑 Ritual da Lua Nova':'🌕 Ritual da Lua Cheia'}</h2><button type="button" class="icon-btn" data-dlg="close" aria-label="Fechar">✕</button></div>
+  <div class="sub">${r==='nova'?'A lua nova é o começo do ciclo. Escreva no presente, como se já fosse verdade: "Eu atendo com calma e confiança".':'A lua cheia ilumina o que cresceu. Celebre, agradeça e solte o que pesa.'}</div>
+  ${labels.map((l,k)=>`<div class="field"><label for="mo-${k}">${l}</label><textarea id="mo-${k}" rows="2">${esc(ex.items[k]||'')}</textarea></div>`).join('')}
+  <div class="modal-f"><span></span><button class="btn" type="submit">Guardar no diário lunar</button></div>`;
+  dlg.showModal();
+}
+function saveMoon(){ const items=[0,1,2].map(k=>document.getElementById('mo-'+k).value.trim()); if(!items.some(Boolean)) return true;
+  const list=S.vision.moon; const k=list.findIndex(e=>e.type===mEdit.r&&e.cycle===mEdit.cyc); const e={type:mEdit.r, cycle:mEdit.cyc, date:today(), items};
+  if(k<0) list.push(e); else list[k]={...list[k], items}; save(); render(); starBurst(); return true; }
+function jarHTML(y){
+  const yd=yearData(y); const n=(yd.wins||[]).length; const dec=new Date().getMonth()===11;
+  const stars=Array.from({length:Math.min(n,35)},(_,k)=>{ const row=Math.floor(k/5), x=29+(k%5)*9.5+(row%2?4.5:0), yy=96-row*11; return `<path d="M${x} ${yy-6}l1.8 4.2 4.2 1.8-4.2 1.8-1.8 4.2-1.8-4.2-4.2-1.8 4.2-1.8z" class="${k%3?'s1':'s2'}"/>`; }).join('');
+  return `<section class="block"><div class="m-h"><h2>Pote de conquistas</h2><span class="m-prog">${n} guardada${n===1?'':'s'}</span></div>
+    <div class="m-jar"><svg viewBox="0 0 100 110" aria-hidden="true"><rect x="30" y="4" width="40" height="10" rx="3" class="lid"/><path d="M28 16h44c4 0 6 4 6 8v70c0 7-5 12-12 12H34c-7 0-12-5-12-12V24c0-4 2-8 6-8z" class="glass"/>${stars}</svg>
+      <form class="capture" data-form="win"><input id="win-q" name="q" autocomplete="off" placeholder="Uma conquista de hoje…" aria-label="Nova conquista"><button>Guardar</button></form>
+      <div class="sub">Pequenas vitórias contam: um paciente que agradeceu, um treino feito, um post que deu certo.</div>
+      ${n?`<div class="row-btns" style="justify-content:flex-start"><button class="btn small ghost" data-act="winRandom">✨ Ler uma conquista</button><button class="btn small ghost" data-act="winOpen">${showWins?'Fechar o pote':(dec?'🎆 Abrir o pote':'Abrir o pote')}</button></div>`:''}
+      ${showWins?`<ul class="m-wins">${yd.wins.slice().reverse().map(w=>`<li><span>${new Date(w.at).toLocaleDateString('pt-BR',{day:'numeric',month:'short'})}</span>${esc(w.t)}</li>`).join('')}</ul>`:''}
+    </div></section>`;
+}
+let showWins=false;
+function retroCardHTML(y){
+  const now=new Date(), cy=String(now.getFullYear());
+  const target = now.getMonth()===11 ? cy : null;          // em dezembro, convida a fechar o ano atual
+  const ry = (+y<+cy || S.vision.years[y]?.retro) ? y : target;
+  if(!ry) return '';
+  const r=(S.vision.years[ry]||{}).retro;
+  return `<section class="block"><button class="m-ritual retro" data-act="mRetro" data-y="${ry}"><span class="m-env">🎆</span><span><b>Retrospectiva de ${ry}</b><br>${r?`Feita ✓ ${r.aprendi?'· “'+esc(r.aprendi.slice(0,80))+(r.aprendi.length>80?'…':'')+'”':''}`:'Feche o ciclo com carinho: o que você realizou, aprendeu e quer levar adiante.'}</span></button></section>`;
+}
+let retro=null;
+function openRetro(y){
+  const yd=yearData(y); const r=yd.retro||{}; const ny=String(+y+1);
+  retro={y, step:1, realizei:r.realizei||'', aprendi:r.aprendi||'', solto:r.solto||'', carry:new Set()};
+  dlgForm.dataset.kind='mretro'; drawRetro(); dlg.showModal();
+}
+function drawRetro(){
+  const y=retro.y, yd=yearData(y), ny=String(+y+1);
+  const steps=`<div class="wk-steps">${[1,2,3,4].map(i=>`<span class="${i<=retro.step?'on':''}"></span>`).join('')}</div>`;
+  const head=t=>`<div class="modal-h"><h2>${t}</h2><button type="button" class="icon-btn" data-dlg="close" aria-label="Fechar">✕</button></div>${steps}`;
+  let body='';
+  if(retro.step===1){ const g=yd.goals.filter(x=>x.done), d=S.vision.dreams.filter(x=>x.done&&new Date(x.doneAt).getFullYear()==+y), w=(yd.wins||[]).length;
+    body=head(`1 de 4 · O que eu realizei em ${y}`)+`${g.length||d.length||w?`<div class="m-done-list">${g.map(x=>`<div>✨ ${esc(x.text)}</div>`).join('')}${d.map(x=>`<div>🌟 ${esc(x.text)}</div>`).join('')}${w?`<div>🫙 ${w} conquista${w>1?'s':''} no pote</div>`:''}</div>`:''}
+      <div class="field"><label for="r-t">O que mais você realizou e quer lembrar?</label><textarea id="r-t" rows="5" placeholder="Viagens, coragem, momentos, pessoas…">${esc(retro.realizei)}</textarea></div>`; }
+  else if(retro.step===2) body=head('2 de 4 · O que eu aprendi')+`<div class="field"><label for="r-t">Qual foi a maior lição do ano?</label><textarea id="r-t" rows="6">${esc(retro.aprendi)}</textarea></div>`;
+  else if(retro.step===3) body=head('3 de 4 · O que eu deixo ir')+`<div class="field"><label for="r-t">Hábitos, medos, mágoas ou cobranças que ficam em ${y}</label><textarea id="r-t" rows="6">${esc(retro.solto)}</textarea></div>`;
+  else { const open=yd.goals.filter(x=>!x.done);
+    body=head(`4 de 4 · O que eu levo para ${ny}`)+(open.length?`<div class="sub">Marque as metas que ainda fazem sentido. Elas entram nas metas de ${ny}.</div><div class="m-carry">${open.map((x,k)=>`<label class="toggle"><span>${esc(x.text)}</span><input type="checkbox" data-carry="${k}" ${retro.carry.has(k)?'checked':''}></label>`).join('')}</div>`:`<div class="empty">Todas as metas de ${y} foram realizadas. Que ano! 🎉</div>`); }
+  body+=`<div class="modal-f">${retro.step>1?`<button type="button" class="btn ghost" data-dlg="rBack">Voltar</button>`:'<span></span>'}<button type="button" class="btn" data-dlg="rNext">${retro.step<4?'Próximo':'Concluir ✨'}</button></div>`;
+  dlgForm.innerHTML=body;
+}
+function readRetro(){ const t=document.getElementById('r-t'); if(t){ retro[['','realizei','aprendi','solto'][retro.step]]=t.value; } dlgForm.querySelectorAll('[data-carry]').forEach(el=>{ el.checked?retro.carry.add(+el.dataset.carry):retro.carry.delete(+el.dataset.carry); }); }
+function finishRetro(){
+  const y=retro.y, yd=yearData(y), ny=String(+y+1), nyd=yearData(ny); const open=yd.goals.filter(x=>!x.done); let n=0;
+  for(const k of retro.carry){ const g=open[k]; if(g && !nyd.goals.some(x=>norm(x.text)===norm(g.text))){ nyd.goals.push({...g, id:uid(), steps:(g.steps||[]).map(s=>({t:s.t,d:s.d})), done:false, doneAt:null, from:y}); n++; } }
+  yd.retro={realizei:retro.realizei.trim(), aprendi:retro.aprendi.trim(), solto:retro.solto.trim(), at:Date.now(), levadas:n};
+  save(); dlg.close(); muralYear=ny; render(); starBurst(); toast('Ciclo fechado ✨', n?`${n} meta${n>1?'s':''} levada${n>1?'s':''} para ${ny}.`:`Bem-vinda a ${ny}!`, null, 3000);
+}
 function viewMural(){
   const y=muralYear||defaultYear(); const yd=yearData(y);
-  const years=[...new Set([...Object.keys(S.vision.years).filter(k=>{const v=S.vision.years[k]; return v.goals.length||v.word||v.intention||v.letter;}), defaultYear(), y])].sort();
+  const years=[...new Set([...Object.keys(S.vision.years).filter(k=>{const v=S.vision.years[k]; return v.goals.length||v.word||v.intention||v.letter||v.retro||(v.wins||[]).length;}), defaultYear(), y])].sort();
   const [me,mn,mt]=moonNow();
   const done=yd.goals.filter(g=>g.done).length, total=yd.goals.length;
   const nm=S.settings.name||'você';
   const open=new Date()>=new Date(+y+1,0,1);
   const goals=yd.goals.map((g,i)=>{ const c=GCAT[g.cat]||GCAT.espirito; return `<button class="m-goal ${g.done?'done':''}" style="--gc:${c.c}" data-act="mGoal" data-i="${i}">
-      <span class="m-gcat">${c.e} ${esc(c.nome)}</span><span class="m-gtext">${esc(g.text)}</span>
+      <span class="m-gcat">${c.e} ${esc(c.nome)}</span><span class="m-gtext">${esc(g.text)}</span>${stepBadge(g.steps)}
       ${g.done?`<span class="m-gdone">✨ Realizada${g.doneAt?' em '+new Date(g.doneAt).toLocaleDateString('pt-BR'):''}</span>`:''}</button>`; }).join('');
   const dreams=S.vision.dreams.map((d,i)=>{ const src=imgSrc(d.img); return `<button class="polaroid ${d.done?'done':''}" style="--rot:${[-3,2,-1.5,3,-2.5,1][i%6]}deg; --dc:${d.color||'#E4CFF6'}" data-act="mDream" data-i="${i}">
       <span class="tape" aria-hidden="true"></span>
       <span class="ph">${src?`<img src="${src}" alt="">`:`<span class="ph-e">${d.emoji||'✨'}</span>`}</span>
-      <span class="cap">${esc(d.text)}</span>
+      <span class="cap">${esc(d.text)}</span>${stepBadge(d.steps)}
       ${d.done?`<span class="stamp">realizado ✨</span>`:''}</button>`; }).join('');
-  return STARFIELD+`<header class="top m-top"><div><h1 class="m-title">Mural dos Sonhos</h1><div class="m-sub">♊ ${me} ${mn} · ${mt}</div></div>
+  const [sg]=signOf(S.settings.birth); const py=personalYear(y);
+  return STARFIELD+`<header class="top m-top"><div><h1 class="m-title">Mural dos Sonhos</h1><div class="m-sub">${sg} ${me} ${mn} · ${mt}</div></div>
       <button class="icon-btn" data-act="settings" aria-label="Configurações e backup">${GEAR_SVG}</button></header>
     <section class="m-hero">${GEMINI_SVG}<p class="m-aff">“${esc(affirmToday())}”</p></section>
+    ${specialBanner()}
     <div class="m-years" role="group" aria-label="Escolher ano">${years.map(k=>`<button data-act="mYear" data-y="${k}" aria-pressed="${k===y}">${k}</button>`).join('')}<button data-act="mYearNew" aria-label="Outro ano">+</button></div>
 
     <section class="block"><button class="m-word" data-act="mYearEdit">
@@ -971,6 +1085,8 @@ function viewMural(){
       <span class="m-w">${yd.word?esc(yd.word):'toque para escolher ✍️'}</span>
       ${yd.intention?`<span class="m-int">${esc(yd.intention)}</span>`:`<span class="m-int m-faded">Uma frase que resume o ano que você quer viver</span>`}
     </button></section>
+    <section class="block">${py?`<div class="m-py"><span class="m-pyn">${py}</span><span><b>Ano pessoal ${py} em ${y}</b><br>${PY[py]}</span></div>`:`<button class="m-py m-faded" data-act="settings"><span class="m-pyn">?</span><span><b>Seu ano pessoal</b><br>Coloque sua data de nascimento em ⚙️ para ver a numerologia do ano.</span></button>`}</section>
+    ${retroCardHTML(y)}
 
     <section class="block"><div class="m-h"><h2>Metas de ${y}</h2><span class="m-prog" title="${done} de ${total} realizadas">${moonProgress(done,total)} ${done} de ${total}</span></div>
       <div class="m-goals">${goals}<button class="m-goal m-add" data-act="mGoalNew">＋ Nova meta</button></div>
@@ -981,6 +1097,8 @@ function viewMural(){
       <div class="board-d">${dreams}<button class="polaroid add" style="--rot:1deg" data-act="mDreamNew"><span class="ph"><span class="ph-e">＋</span></span><span class="cap">Novo sonho</span></button></div>
     </section>
 
+    ${moonSectionHTML()}
+    ${jarHTML(y)}
     <section class="block"><button class="m-letter" data-act="mLetter">
       <span class="m-env" aria-hidden="true">💌</span>
       <span><b>Carta para ${esc(nm)} de ${+y+1}</b><br>${yd.letter?(open?esc(yd.letter).slice(0,140)+(yd.letter.length>140?'…':''):`Lacrada até 1º de janeiro de ${+y+1} 🔒`):'Escreva o que você espera sentir quando ler isto daqui a um ano.'}</span>
@@ -1004,29 +1122,42 @@ const GEMINI_SVG=`<svg class="m-sky" viewBox="0 0 320 120" aria-hidden="true">
 </svg>`;
 function compressImage(file){ return new Promise((res,rej)=>{ const r=new FileReader(); r.onerror=rej; r.onload=()=>{ const im=new Image(); im.onerror=rej; im.onload=()=>{ const m=900, k=Math.min(1,m/Math.max(im.width,im.height)); const c=document.createElement('canvas'); c.width=Math.round(im.width*k); c.height=Math.round(im.height*k); c.getContext('2d').drawImage(im,0,0,c.width,c.height); res(c.toDataURL('image/jpeg',.78)); }; im.src=r.result; }; r.readAsDataURL(file); }); }
 let mEdit=null;
-function openGoal(i){
-  const y=muralYear||defaultYear(); const g=i==null?{text:'',cat:'espirito',note:'',done:false}:{...yearData(y).goals[i]};
-  mEdit={type:'goal', i, y}; dlgForm.dataset.kind='mgoal';
+function stepsHTML(steps){
+  return `<div class="field"><span class="lbl">Passo a passo</span>
+    <div class="sublist">${steps.map((st,k)=>`<div class="subitem"><input type="checkbox" class="st-d" data-i="${k}" ${st.d?'checked':''} aria-label="Passo feito"><input type="text" class="st-t" data-i="${k}" value="${esc(st.t)}" aria-label="Passo ${k+1}" style="background:var(--surface); border:0; border-radius:10px; padding:8px 10px">
+      ${st.task?`<span class="st-sent" title="Já está nas Tarefas">✓ Tarefas</span>`:`<button type="button" class="mini" data-dlg="stSend" data-i="${k}" title="Mandar para Tarefas">→ Tarefas</button>`}<button type="button" class="mini" data-dlg="stDel" data-i="${k}" aria-label="Remover passo">✕</button></div>`).join('')}
+    <div class="subitem"><input type="text" id="st-new" placeholder="+ Próximo passo" style="background:var(--surface); border:0; border-radius:10px; padding:8px 10px"><button type="button" class="mini" data-dlg="stAdd">Adicionar</button></div></div>
+    <div class="hint" style="display:block">"→ Tarefas" coloca o passo na sua lista de tarefas. Quando você concluir lá, ele é marcado aqui também.</div></div>`;
+}
+function readSteps(){ const st=mEdit.steps; document.querySelectorAll('.st-t').forEach(el=>{ st[+el.dataset.i].t=el.value; }); document.querySelectorAll('.st-d').forEach(el=>{ st[+el.dataset.i].d=el.checked; }); const n=document.getElementById('st-new'); if(n&&n.value.trim()){ st.push({t:n.value.trim(),d:false}); n.value=''; } }
+function stepBadge(steps){ return steps&&steps.length?`<span class="m-steps">☑️ ${steps.filter(x=>x.d).length}/${steps.length} passos</span>`:''; }
+function openGoal(i,draft){
+  const y=muralYear||defaultYear(); const g=draft||(i==null?{text:'',cat:'espirito',note:'',done:false,steps:[]}:{...yearData(y).goals[i]});
+  mEdit={type:'goal', i, y, steps:JSON.parse(JSON.stringify(g.steps||[]))}; dlgForm.dataset.kind='mgoal';
   dlgForm.innerHTML=`<div class="modal-h"><h2>${i==null?'Nova meta':'Meta'} de ${y}</h2><button type="button" class="icon-btn" data-dlg="close" aria-label="Fechar">✕</button></div>
   <div class="field"><label for="g-text">O que você quer realizar?</label><textarea id="g-text" rows="2" placeholder="Ex.: Atender 20 pacientes por semana" required>${esc(g.text)}</textarea></div>
   <div class="field"><span class="lbl">Área da vida</span><div class="cat-pick">${GOAL_CATS.map(c=>`<label style="--gc:${c.c}"><input type="radio" name="g-cat" value="${c.id}" ${c.id===g.cat?'checked':''}><span>${c.e} ${c.nome}</span></label>`).join('')}</div></div>
   <div class="field"><label for="g-note">Por que isso importa para você?</label><textarea id="g-note" rows="2" placeholder="Opcional">${esc(g.note||'')}</textarea></div>
+  ${stepsHTML(mEdit.steps)}
   <label class="toggle"><input type="checkbox" id="g-done" ${g.done?'checked':''}> ✨ Já realizei!</label>
   <div class="modal-f">${i==null?'<span></span>':`<button type="button" class="btn danger" data-dlg="mDel">Apagar</button>`}<button class="btn" type="submit">Salvar</button></div>`;
   dlg.showModal();
 }
+function goalDraft(){ const g=id=>document.getElementById(id); readSteps(); return {...(mEdit.i==null?{}:yearData(mEdit.y).goals[mEdit.i]), text:g('g-text').value, cat:(dlgForm.querySelector('[name=g-cat]:checked')||{}).value||'espirito', note:g('g-note').value, done:g('g-done').checked, steps:mEdit.steps}; }
 function saveGoal(){
   const g=id=>document.getElementById(id); const text=g('g-text').value.trim(); if(!text){ g('g-text').focus(); return false; }
+  readSteps();
   const list=yearData(mEdit.y).goals; const old=mEdit.i==null?{}:list[mEdit.i];
   const done=g('g-done').checked;
-  const item={...old, text, cat:(dlgForm.querySelector('[name=g-cat]:checked')||{}).value||'espirito', note:g('g-note').value.trim(), done, doneAt:done?(old.doneAt||Date.now()):null};
+  const item={...old, id:old.id||uid(), text, cat:(dlgForm.querySelector('[name=g-cat]:checked')||{}).value||'espirito', note:g('g-note').value.trim(), steps:mEdit.steps.filter(x=>x.t.trim()), done, doneAt:done?(old.doneAt||Date.now()):null};
   if(mEdit.i==null) list.push(item); else list[mEdit.i]=item;
   save(); render(); if(done&&!old.done) starBurst(); return true;
 }
-function openDream(i){
-  const d=i==null?{text:'',emoji:'🌙',color:'#E4CFF6',why:'',done:false}:{...S.vision.dreams[i]};
-  mEdit={type:'dream', i, img:d.img||null, newImg:null}; dlgForm.dataset.kind='mdream';
-  const src=imgSrc(d.img);
+function openDream(i,draft){
+  const d=draft||(i==null?{text:'',emoji:'🌙',color:'#E4CFF6',why:'',done:false,steps:[]}:{...S.vision.dreams[i]});
+  const keepImg=draft?{img:mEdit.img,newImg:mEdit.newImg}:{img:d.img||null,newImg:null};
+  mEdit={type:'dream', i, ...keepImg, steps:JSON.parse(JSON.stringify(d.steps||[]))}; dlgForm.dataset.kind='mdream';
+  const src=mEdit.newImg||imgSrc(mEdit.img);
   dlgForm.innerHTML=`<div class="modal-h"><h2>${i==null?'Novo sonho':'Sonho'}</h2><button type="button" class="icon-btn" data-dlg="close" aria-label="Fechar">✕</button></div>
   <div class="field"><label for="d-text">Qual é o sonho?</label><textarea id="d-text" rows="2" placeholder="Ex.: Ter minha própria clínica" required>${esc(d.text)}</textarea></div>
   <div class="field"><span class="lbl">Foto que representa esse sonho</span>
@@ -1036,19 +1167,22 @@ function openDream(i){
     <div class="hint" style="display:block">Pode ser uma foto da galeria ou um print do Pinterest.</div></div>
   <div class="grid2"><div class="field"><label for="d-emoji">Ou um emoji</label><input id="d-emoji" maxlength="4" value="${esc(d.emoji||'🌙')}"></div>
     <div class="field"><label for="d-color">Cor do cartão</label><select id="d-color">${[['#E4CFF6','Lavanda'],['#F6C1D6','Rosa'],['#F6E0AE','Dourado'],['#C9E8D2','Verde-água'],['#C7E1F4','Céu']].map(([v,l])=>`<option value="${v}" ${v===d.color?'selected':''}>${l}</option>`).join('')}</select></div></div>
-  <div class="field"><label for="d-why">Primeiro passo possível</label><textarea id="d-why" rows="2" placeholder="Ex.: Pesquisar quanto custa alugar uma sala">${esc(d.why||'')}</textarea></div>
+  <div class="field"><label for="d-why">Por que esse sonho é importante?</label><textarea id="d-why" rows="2" placeholder="Opcional">${esc(d.why||'')}</textarea></div>
+  ${stepsHTML(mEdit.steps)}
   <label class="toggle"><input type="checkbox" id="d-done" ${d.done?'checked':''}> ✨ Realizei esse sonho!</label>
   <div class="modal-f">${i==null?'<span></span>':`<button type="button" class="btn danger" data-dlg="mDel">Apagar</button>`}<button class="btn" type="submit">Salvar</button></div>`;
   document.getElementById('d-file').addEventListener('change',async e=>{ const f=e.target.files[0]; if(!f) return; try{ mEdit.newImg=await compressImage(f); document.getElementById('d-prev').innerHTML=`<img src="${mEdit.newImg}" alt="">`; }catch(err){ toast('Não consegui abrir a foto','Tente outra imagem (JPG ou PNG).'); } });
   dlg.showModal();
 }
+function dreamDraft(){ const g=id=>document.getElementById(id); readSteps(); return {...(mEdit.i==null?{}:S.vision.dreams[mEdit.i]), text:g('d-text').value, emoji:g('d-emoji').value, color:g('d-color').value, why:g('d-why').value, done:g('d-done').checked, steps:mEdit.steps}; }
 function saveDream(){
   const g=id=>document.getElementById(id); const text=g('d-text').value.trim(); if(!text){ g('d-text').focus(); return false; }
+  readSteps();
   const old=mEdit.i==null?{id:uid(), createdAt:Date.now()}:S.vision.dreams[mEdit.i];
   let img=mEdit.img;
   if(mEdit.newImg){ const id=uid(); try{ localStorage.setItem(imgKey(id), mEdit.newImg); if(img) localStorage.removeItem(imgKey(img)); img=id; }catch(e){ toast('Sem espaço para a foto','O celular está sem espaço para guardar mais fotos no app. Tente uma foto menor ou apague outra.'); } }
   const done=g('d-done').checked;
-  const item={...old, text, emoji:g('d-emoji').value.trim()||'✨', color:g('d-color').value, why:g('d-why').value.trim(), img, done, doneAt:done?(old.doneAt||Date.now()):null};
+  const item={...old, text, emoji:g('d-emoji').value.trim()||'✨', color:g('d-color').value, why:g('d-why').value.trim(), steps:mEdit.steps.filter(x=>x.t.trim()), img, done, doneAt:done?(old.doneAt||Date.now()):null};
   if(mEdit.i==null) S.vision.dreams.push(item); else S.vision.dreams[mEdit.i]=item;
   save(); render(); if(done&&!old.done) starBurst(); return true;
 }
@@ -1188,7 +1322,7 @@ function saveTaskForm(){
   else { editing.id=uid(); editing.done=false; editing.createdAt=Date.now(); S.tasks.push(editing); }
   save(); render(); return true;
 }
-const M_SAVE={mgoal:()=>saveGoal(), mdream:()=>saveDream(), myear:()=>saveYear(), mletter:()=>saveLetter()};
+const M_SAVE={mmoon:()=>saveMoon(), mgoal:()=>saveGoal(), mdream:()=>saveDream(), myear:()=>saveYear(), mletter:()=>saveLetter()};
 dlgForm.addEventListener('submit',e=>{ e.preventDefault(); if(M_SAVE[dlgForm.dataset.kind]){ if(M_SAVE[dlgForm.dataset.kind]()) dlg.close(); return; } if(dlgForm.dataset.kind==='week'){ return; } if(dlgForm.dataset.kind==='task'){ if(saveTaskForm()) dlg.close(); } else if(dlgForm.dataset.kind==='content'){ saveContentForm(); dlg.close(); } else if(dlgForm.dataset.kind==='settings'){ saveSettings(); dlg.close(); } else dlg.close(); });
 dlgForm.addEventListener('click',e=>{
   const b=e.target.closest('[data-dlg]'); if(!b) return; const a=b.dataset.dlg;
@@ -1196,6 +1330,27 @@ dlgForm.addEventListener('click',e=>{
   else if(a==='mDel'){ if(!b.dataset.armed){ b.dataset.armed='1'; b.textContent='Toque de novo para apagar'; return; }
     if(mEdit.type==='goal') yearData(mEdit.y).goals.splice(mEdit.i,1); else { const d=S.vision.dreams[mEdit.i]; if(d&&d.img) try{ localStorage.removeItem(imgKey(d.img)); }catch(e){} S.vision.dreams.splice(mEdit.i,1); }
     save(); dlg.close(); render(); }
+  else if(a==='rNext'){ readRetro(); if(retro.step<4){ retro.step++; drawRetro(); } else finishRetro(); }
+  else if(a==='rBack'){ readRetro(); retro.step--; drawRetro(); }
+  else if(a==='syncConnect'){ syncConnect(); }
+  else if(a==='syncNow'){ syncNow(true); }
+  else if(a==='syncOff'){ ghCfg(null); openSettings(); toast('Desconectado','Seus dados continuam neste aparelho.'); }
+  else if(a==='syncUseRemote'){ syncAdopt(); }
+  else if(a==='syncUseLocal'){ syncPush(true).then(()=>openSettings()); }
+  else if(a==='stAdd'||a==='stDel'||a==='stSend'){
+    const isGoal=mEdit.type==='goal'; const draft=isGoal?goalDraft():dreamDraft(); const k=+b.dataset.i;
+    if(a==='stDel') draft.steps.splice(k,1);
+    if(a==='stSend'){ const st=draft.steps[k]; if(!st||!st.t.trim()) return;
+      if(isGoal&&!draft.id) draft.id=uid(); if(!isGoal&&!draft.id) draft.id=uid();
+      const owner=draft.text.trim()||'sonho'; const area=isGoal&&draft.cat==='carreira'?(space!=='todas'&&space!=='pessoal'?space:'pessoal'):'pessoal';
+      const task={id:uid(), title:st.t.trim(), area, tag:'', date:'', time:'', remind:false, lead:0, repeat:'none', star:false, done:!!st.d, notes:(isGoal?'Passo da meta: ':'Passo do sonho: ')+owner, subtasks:[], stepRef:{kind:isGoal?'goal':'dream', y:mEdit.y, id:draft.id}, createdAt:Date.now()};
+      S.tasks.push(task); st.task=task.id;
+      // guarda já o item com o id, para o vínculo funcionar mesmo antes de "Salvar"
+      if(isGoal){ const list=yearData(mEdit.y).goals; if(mEdit.i==null){ list.push({...draft, text:draft.text.trim()||'Meta', steps:draft.steps}); mEdit.i=list.length-1; } else list[mEdit.i]={...list[mEdit.i], ...draft}; }
+      else { if(mEdit.i==null){ S.vision.dreams.push({...draft, text:draft.text.trim()||'Sonho', img:mEdit.img, createdAt:Date.now()}); mEdit.i=S.vision.dreams.length-1; } else S.vision.dreams[mEdit.i]={...S.vision.dreams[mEdit.i], ...draft}; }
+      save(); toast('Nas Tarefas ✓', st.t.trim(), null, 1800); }
+    const i=mEdit.i; if(isGoal) openGoal(i,draft); else openDream(i,draft);
+    if(a==='stAdd') document.getElementById('st-new')?.focus(); }
   else if(a==='dNoImg'){ if(mEdit.img) try{ localStorage.removeItem(imgKey(mEdit.img)); }catch(e){} mEdit.img=null; mEdit.newImg=null; document.getElementById('d-prev').innerHTML=`<span class="ph-e">${esc(document.getElementById('d-emoji').value||'🌙')}</span>`; b.remove(); }
   else if(a==='wkNext'){ readWeek(); if(wk.step<3){ wk.step++; drawWeek(); dlgForm.scrollTop=0; } else finishWeek(); }
   else if(a==='wkBack'){ readWeek(); wk.step--; drawWeek(); }
@@ -1211,7 +1366,7 @@ dlgForm.addEventListener('click',e=>{
 });
 dlgForm.addEventListener('change',e=>{ if(e.target.id==='f-area'){ readTaskForm(); drawTaskForm(); } });
 dlgForm.addEventListener('click',e=>{ const d=e.target.closest('[data-day]'); if(!d||!wk) return; readWeek(); const v=d.dataset.day; wk.days=wk.days.includes(v)?wk.days.filter(x=>x!==v):[...wk.days,v]; drawWeek(); });
-dlgForm.addEventListener('keydown',e=>{ if(e.key==='Enter' && e.target.id==='f-newsub'){ e.preventDefault(); readTaskForm(); drawTaskForm(); document.getElementById('f-newsub').focus(); }});
+dlgForm.addEventListener('keydown',e=>{ if(e.key==='Enter' && e.target.id==='st-new'){ e.preventDefault(); dlgForm.querySelector('[data-dlg=stAdd]')?.click(); return; } if(e.key==='Enter' && e.target.id==='f-newsub'){ e.preventDefault(); readTaskForm(); drawTaskForm(); document.getElementById('f-newsub').focus(); }});
 
 function openContent(id){
   const c=S.content.find(x=>x.id===id); if(!c) return; dlgForm.dataset.kind='content'; editing=c;
@@ -1287,10 +1442,93 @@ function finishWeek(){
   celebrate();
 }
 
+/* ---------- Guardar online: um repositório PRIVADO no GitHub da própria pessoa ---------- */
+function ghCfg(v){ try{ if(v===undefined) return JSON.parse(localStorage.getItem(KEY+':gh')||'null'); if(v===null) localStorage.removeItem(KEY+':gh'); else localStorage.setItem(KEY+':gh',JSON.stringify(v)); }catch(e){ return null; } }
+function ghStatus(v){ try{ if(v===undefined) return JSON.parse(localStorage.getItem(KEY+':ghs')||'null'); localStorage.setItem(KEY+':ghs',JSON.stringify(v)); }catch(e){ return null; } }
+async function gh(path, opt={}){
+  const c=ghCfg(); const r=await fetch('https://api.github.com/repos/'+c.repo+path,{...opt, headers:{Authorization:'Bearer '+c.token, Accept:'application/vnd.github+json', 'X-GitHub-Api-Version':'2022-11-28', ...(opt.headers||{})}});
+  return r;
+}
+function b64e(str){ const u=new TextEncoder().encode(str); let s=''; for(let i=0;i<u.length;i+=0x8000) s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000)); return btoa(s); }
+function b64d(b){ return new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\n/g,'')),c=>c.charCodeAt(0))); }
+let remoteSha=null, syncing=false, syncTimer=null;
+async function syncPull(){
+  const r=await gh('/contents/data.json'); if(r.status===404) return null; if(!r.ok) throw new Error('GitHub respondeu '+r.status);
+  const j=await r.json(); remoteSha=j.sha; let txt=j.content?b64d(j.content):'';
+  if(!txt){ const raw=await gh('/contents/data.json',{headers:{Accept:'application/vnd.github.raw'}}); txt=await raw.text(); }
+  return JSON.parse(txt);
+}
+function syncState(){ const c=JSON.parse(JSON.stringify(S)); return c; }
+async function syncPush(force){
+  const body={message:'Planner atualizado em '+new Date().toLocaleString('pt-BR'), content:b64e(JSON.stringify(syncState()))};
+  if(remoteSha) body.sha=remoteSha;
+  let r=await gh('/contents/data.json',{method:'PUT', body:JSON.stringify(body)});
+  if(r.status===409||r.status===422){ const remote=await syncPull(); if(remote && !force && (remote.updatedAt||0)>(S.updatedAt||0)){ adoptRemote(remote); return; } body.sha=remoteSha; r=await gh('/contents/data.json',{method:'PUT', body:JSON.stringify(body)}); }
+  if(!r.ok) throw new Error('GitHub respondeu '+r.status);
+  remoteSha=(await r.json()).content.sha;
+  await syncImagesUp();
+  ghStatus({at:Date.now(), ok:true});
+}
+function imgsSynced(v){ try{ if(v===undefined) return new Set(JSON.parse(localStorage.getItem(KEY+':ghimg')||'[]')); localStorage.setItem(KEY+':ghimg',JSON.stringify([...v])); }catch(e){ return new Set(); } }
+async function syncImagesUp(){
+  const done=imgsSynced();
+  for(const d of S.vision.dreams){ if(!d.img||done.has(d.img)) continue; const src=imgSrc(d.img); if(!src) continue;
+    const r=await gh('/contents/fotos/'+d.img+'.jpg',{method:'PUT', body:JSON.stringify({message:'Foto do Quadro dos Sonhos', content:src.split(',')[1]})});
+    if(r.ok||r.status===422) done.add(d.img); }
+  imgsSynced(done);
+}
+async function syncImagesDown(){
+  const done=imgsSynced();
+  for(const d of S.vision.dreams){ if(!d.img||imgSrc(d.img)) continue;
+    const r=await gh('/contents/fotos/'+d.img+'.jpg'); if(!r.ok) continue; const j=await r.json();
+    try{ localStorage.setItem(imgKey(d.img),'data:image/jpeg;base64,'+j.content.replace(/\n/g,'')); done.add(d.img); }catch(e){} }
+  imgsSynced(done);
+}
+function adoptRemote(remote){ S=remote; normalize(); save(true); applyTheme(); render(); syncImagesDown().then(()=>render()); ghStatus({at:Date.now(), ok:true}); }
+async function syncNow(manual){
+  const c=ghCfg(); if(!c||syncing||!navigator.onLine) return; syncing=true;
+  try{
+    const remote=await syncPull();
+    if(remote && (remote.updatedAt||0)>(S.updatedAt||0)){ adoptRemote(remote); if(manual) toast('☁️ Atualizado','Trouxe a versão mais nova que estava online.'); }
+    else if(!remote || (S.updatedAt||0)>(remote.updatedAt||0)){ await syncPush(); if(manual) toast('☁️ Guardado online','Tudo salvo no seu repositório privado.'); }
+    else { await syncImagesUp(); await syncImagesDown(); ghStatus({at:Date.now(), ok:true}); if(manual) toast('☁️ Tudo certo','Este aparelho e o online já estão iguais.'); }
+  }catch(e){ ghStatus({at:Date.now(), ok:false, msg:String(e.message||e)}); if(manual) toast('Não consegui salvar online', 'Confira a internet e a chave em ⚙️. ('+(e.message||e)+')'); }
+  syncing=false; if(dlg.open&&dlgForm.dataset.kind==='settings'){ const el=document.getElementById('sync-status'); if(el) el.innerHTML=syncStatusText(); }
+}
+function syncSoon(){ if(!ghCfg()) return; clearTimeout(syncTimer); syncTimer=setTimeout(()=>syncNow(false),4000); }
+function syncStatusText(){ const st=ghStatus(); if(!st) return 'Ainda não sincronizado.'; const t=new Date(st.at).toLocaleString('pt-BR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}); return st.ok?`✅ Guardado online em ${t}`:`⚠️ Falhou em ${t}: ${esc(st.msg||'')}`; }
+function syncSettingsHTML(){
+  const c=ghCfg();
+  if(c) return `<div class="field"><span class="lbl">☁️ Guardar online</span>
+    <div class="sync-box"><div>Conectado a <b>${esc(c.repo)}</b> (privado)</div><div class="sub" id="sync-status">${syncStatusText()}</div>
+    <div class="row-btns" style="justify-content:flex-start"><button type="button" class="btn small" data-dlg="syncNow">Sincronizar agora</button><button type="button" class="btn small ghost" data-dlg="syncOff">Desconectar</button></div>
+    <div class="hint" style="display:block">Salva sozinho a cada mudança, com fotos. Em outro aparelho, conecte com a mesma chave para ter tudo lá também.</div></div></div>`;
+  return `<div class="field"><span class="lbl">☁️ Guardar online (recomendado)</span>
+    <div class="sync-box"><div class="sub">Guarda tudo, inclusive as fotos do Quadro dos Sonhos, num repositório <b>privado</b> do seu GitHub. Se perder ou trocar de celular, nada se perde.</div>
+    <div class="field"><label for="g-repo">Repositório privado</label><input id="g-repo" placeholder="seu-usuario/vida-em-ordem-dados" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+    <div class="field"><label for="g-token">Chave de acesso (token)</label><input id="g-token" type="password" placeholder="github_pat_…" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+    <div class="row-btns" style="justify-content:flex-start"><button type="button" class="btn small" data-dlg="syncConnect">Conectar</button></div><div id="sync-msg" class="sub"></div></div></div>`;
+}
+async function syncConnect(){
+  const repo=document.getElementById('g-repo').value.trim().replace(/^https?:\/\/github\.com\//,'').replace(/\/$/,''), token=document.getElementById('g-token').value.trim(); const msg=document.getElementById('sync-msg');
+  if(!/^[\w.-]+\/[\w.-]+$/.test(repo)||!token){ msg.textContent='Preencha o repositório (usuario/nome) e a chave.'; return; }
+  msg.textContent='Conectando…'; ghCfg({repo, token});
+  try{
+    const r=await gh(''); if(r.status===401){ throw new Error('A chave não foi aceita. Confira se copiou inteira.'); } if(r.status===404) throw new Error('Não achei o repositório. Confira o nome e se a chave tem acesso a ele.'); if(!r.ok) throw new Error('GitHub respondeu '+r.status);
+    const info=await r.json(); if(!info.private){ ghCfg(null); msg.innerHTML='⚠️ Esse repositório é <b>público</b>. Para guardar seus dados, ele precisa ser privado.'; return; }
+    const remote=await syncPull();
+    if(remote){ msg.innerHTML=`Já existem dados guardados online (de ${new Date(remote.updatedAt||0).toLocaleString('pt-BR')}). O que você quer fazer?
+      <div class="row-btns" style="justify-content:flex-start; margin-top:8px"><button type="button" class="btn small" data-dlg="syncUseRemote">Trazer os dados online para cá</button><button type="button" class="btn small ghost" data-dlg="syncUseLocal">Substituir pelo deste aparelho</button></div>`; window._remote=remote; return; }
+    await syncPush(true); toast('☁️ Conectado!','Seus dados agora ficam guardados online.'); openSettings();
+  }catch(e){ ghCfg(null); msg.textContent='⚠️ '+(e.message||e); }
+}
+function syncAdopt(){ if(window._remote){ adoptRemote(window._remote); window._remote=null; } toast('☁️ Dados trazidos','Este aparelho agora está igual ao online.'); openSettings(); }
+
 function openSettings(){
   dlgForm.dataset.kind='settings'; const s=S.settings;
   dlgForm.innerHTML=`<div class="modal-h"><h2>Configurações</h2><button type="button" class="icon-btn" data-dlg="close" aria-label="Fechar">✕</button></div>
-  <div class="field"><label for="s-name">Como posso te chamar?</label><input id="s-name" value="${esc(s.name)}" placeholder="Seu nome"></div>
+  <div class="grid2"><div class="field"><label for="s-name">Como posso te chamar?</label><input id="s-name" value="${esc(s.name)}" placeholder="Seu nome"></div>
+  <div class="field"><label for="s-birth">Data de nascimento</label><input id="s-birth" type="date" value="${s.birth||''}"></div></div>
   <div class="grid2"><div class="field"><label for="s-morning">☀️ Lembrete para planejar o dia</label><input id="s-morning" type="time" value="${s.morning}"></div>
   <div class="field"><label for="s-evening">🌙 Lembrete para revisar o dia</label><input id="s-evening" type="time" value="${s.evening}"></div></div>
   <div class="field"><span class="lbl">Como anotar rápido</span>
@@ -1300,14 +1538,15 @@ function openSettings(){
   <div class="field"><label for="s-wtime">às</label><input id="s-wtime" type="time" value="${s.weekTime}"></div></div>
   <div class="field"><label for="s-theme">Aparência</label><select id="s-theme"><option value="">Igual ao celular</option><option value="light" ${s.theme==='light'?'selected':''}>Clara</option><option value="dark" ${s.theme==='dark'?'selected':''}>Escura</option></select></div>
   <div class="field"><span class="lbl">Lembretes</span><div class="row-btns" style="justify-content:flex-start"><button type="button" class="btn small ghost" data-dlg="testNotif">🔔 Testar lembrete</button></div></div>
-  <div class="field"><span class="lbl">Backup (seus dados ficam só neste aparelho)</span>
+  ${syncSettingsHTML()}
+  <div class="field"><span class="lbl">Backup em arquivo</span>
     <div class="row-btns" style="justify-content:flex-start"><button type="button" class="btn small ghost" data-dlg="export">⬇️ Baixar backup</button><button type="button" class="btn small ghost" data-dlg="import">⬆️ Restaurar backup</button><input type="file" id="f-import" accept="application/json,.json" hidden></div>
     <div class="hint">Faça um backup de vez em quando e guarde no Drive. Use também para passar seus dados do computador para o celular.</div></div>
   <div class="modal-f"><button type="button" class="btn danger small" data-dlg="reset">Apagar tudo</button><button class="btn" type="submit">Salvar</button></div>`;
   document.getElementById('f-import').addEventListener('change',importBackup);
   dlg.showModal();
 }
-function saveSettings(){ const g=id=>document.getElementById(id); Object.assign(S.settings,{name:g('s-name').value.trim(), morning:g('s-morning').value, evening:g('s-evening').value, theme:g('s-theme').value, clean:g('s-clean').checked, weekDay:+g('s-wday').value, weekTime:g('s-wtime').value}); applyTheme(); save(); render(); }
+function saveSettings(){ const g=id=>document.getElementById(id); Object.assign(S.settings,{birth:g('s-birth').value, name:g('s-name').value.trim(), morning:g('s-morning').value, evening:g('s-evening').value, theme:g('s-theme').value, clean:g('s-clean').checked, weekDay:+g('s-wday').value, weekTime:g('s-wtime').value}); applyTheme(); save(); render(); }
 function applyTheme(){ const t=S.settings.theme; if(t) document.documentElement.setAttribute('data-theme',t); else document.documentElement.removeAttribute('data-theme'); }
 
 /* ================== Backup & agenda ================== */
@@ -1400,6 +1639,11 @@ function checkReminders(){
     S.settings.lastWeekNotif=t; changed=true;
     notify('🗓️ Hora de planejar a semana', '3 passos, uns 10 minutos. Começar a semana organizada faz toda a diferença.', 'week', [{l:'Planejar agora', f:openWeek}], true);
   }
+  const mr=moonRitual(), mk=mr&&(mr+moonCycle());
+  if(mr && hm>='19:00' && S.settings.lastMoonNotif!==mk){
+    S.settings.lastMoonNotif=mk; changed=true;
+    notify(mr==='nova'?'🌑 Lua nova hoje':'🌕 Lua cheia hoje', mr==='nova'?'Hora de plantar intenções: escreva 3 para este ciclo no seu Mural.':'Hora de celebrar o que floresceu e agradecer.', 'moon', [{l:'Fazer o ritual', f:()=>{ go('mural'); openMoon(); }}], true);
+  }
   if(changed){ save(); if(view==='hoje') render(); }
 }
 function snooze(id,min){ const k=S.tasks.find(x=>x.id===id); if(!k) return; const d=new Date(Date.now()+min*60000); k.date=ymd(d); k.time=pad(d.getHours())+':'+pad(d.getMinutes()); k.lead=0; k.remind=true; k.notified=false; save(); render(); toast('Adiado ⏰','Te lembro às '+k.time); }
@@ -1441,6 +1685,10 @@ document.addEventListener('click',e=>{
     case 'mDreamNew': openDream(null); break;
     case 'mYearEdit': openYear(); break;
     case 'mLetter': openLetter(); break;
+    case 'mMoon': openMoon(); break;
+    case 'mRetro': openRetro(b.dataset.y); break;
+    case 'winOpen': showWins=!showWins; render(); break;
+    case 'winRandom': { const w=yearData(muralYear||defaultYear()).wins||[]; if(w.length){ const x=w[Math.floor(Math.random()*w.length)]; toast('🫙 '+new Date(x.at).toLocaleDateString('pt-BR',{day:'numeric',month:'long'}), x.t, null, 6000); } break; }
     case 'draw': case 'drawAgain': rollDraw(); break;
     case 'drawClose': draw=null; render(); break;
     case 'potAdd': { const t=b.dataset.title; S.tasks.push({id:uid(), title:t, area:'pessoal', tag:'casa', date:'', time:'', remind:false, lead:0, repeat:'none', star:false, pot:true, done:false, notes:'', subtasks:[], createdAt:Date.now()}); save(); render(); toast('No sorteio ✓', t, null, 1800); break; }
@@ -1471,6 +1719,7 @@ document.addEventListener('submit',e=>{
   const f=e.target.closest('[data-form]'); if(!f) return; e.preventDefault();
   const kind=f.dataset.form;
   if(kind==='capture'){ addFromText(f.q.value); const inp=document.getElementById('cap-'+view); if(inp){ inp.value=''; inp.focus(); } }
+  else if(kind==='win'){ const q=f.q.value.trim(); if(!q) return; const yd=yearData(muralYear||defaultYear()); (yd.wins=yd.wins||[]).push({t:q, at:Date.now()}); save(); render(); celebrate(); document.getElementById('win-q')?.focus(); }
   else if(kind==='habit'){ const name=f.name.value.trim(); if(!name) return; S.habits.push({id:uid(), name, emoji:f.emoji.value.trim()||'✨', area:f.area.value, log:{}}); save(); render(); }
   else if(kind==='content'){ const q=f.q.value.trim(); if(!q) return; S.content.push({id:uid(), title:q, platform:'Instagram', stage:'ideia', date:''}); save(); render(); document.getElementById('content-q')?.focus(); }
 });
@@ -1481,12 +1730,12 @@ document.getElementById('fab').addEventListener('click',()=>{
 });
 document.addEventListener('keydown',e=>{ if(e.key==='n' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) && !dlg.open){ e.preventDefault(); document.querySelector('.capture input')?.focus(); }});
 let wakeLock=null; async function requestWake(){ try{ wakeLock=await navigator.wakeLock?.request('screen'); }catch(e){} }
-document.addEventListener('visibilitychange',()=>{ if(!document.hidden){ checkReminders(); render(); if(S.focus.endsAt) requestWake(); }});
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden){ checkReminders(); render(); if(S.focus.endsAt) requestWake(); syncNow(false); } else if(ghCfg()&&syncTimer){ clearTimeout(syncTimer); syncNow(false); }});
 
 /* ================== Início ================== */
 load(); applyTheme(); space=S.settings.space||'todas';
 const h=(location.hash||'').slice(1); if(['hoje','tarefas','agenda','rotina','conteudo','foco','sorteio','mural'].includes(h)) view=h;
-render(); startTick(); checkReminders(); setInterval(checkReminders, 15000);
+render(); startTick(); checkReminders(); setInterval(checkReminders, 15000); setTimeout(()=>syncNow(false),1500);
 let lastDay=today(); setInterval(()=>{ if(today()!==lastDay){ lastDay=today(); render(); } }, 60000);
 if('serviceWorker' in navigator && location.protocol!=='file:'){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
 </script>

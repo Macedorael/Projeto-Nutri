@@ -49,7 +49,17 @@ Um lugar fixo para as metas de cada ano, guardadas para sempre:
 - **Quadro dos Sonhos:** para os sonhos grandes, os que parecem impossíveis. Cada sonho vira uma polaroid com foto (da galeria ou um print do Pinterest) ou emoji, e um primeiro passo possível.
 - **Carta para o futuro:** fica lacrada até 1º de janeiro do ano seguinte.
 - **Anos:** troque o ano pelos botões, que mostram os anos anteriores e o +. As fases da lua e uma afirmação do dia aparecem no topo.
+- **Passo a passo:** metas e sonhos podem ser quebrados em passos. O botão "→ Tarefas" manda um passo para a lista de tarefas, e quando ele é concluído lá, fica marcado no mural também.
+- **Ano pessoal (numerologia):** calculado pela data de nascimento (⚙️). Seu signo aparece no topo, com mensagem na temporada de Gêmeos e no aniversário.
+- **Rituais da Lua:** na lua nova, 3 intenções; na lua cheia, o que floresceu, gratidão e o que soltar. Tudo fica no Diário lunar, e o app avisa à noite.
+- **Pote de conquistas:** pequenas vitórias do dia a dia. Cada uma vira uma estrelinha no pote. Dá para ler uma aleatória ou abrir o pote.
+- **Retrospectiva:** em dezembro, um passo a passo para fechar o ano (o que realizei, o que aprendi, o que deixo ir) e levar as metas que fazem sentido para o ano seguinte.
 As fotos entram no backup (⚙️ → Baixar backup).
+
+### ☁️ Guardar online
+Em ⚙️ → **Guardar online**, o app salva tudo sozinho (inclusive fotos) num repositório **privado** do seu GitHub.
+Se trocar de celular, conecte com a mesma chave e escolha "Trazer os dados online para cá".
+O app recusa repositórios públicos. A chave fica guardada só no aparelho e não entra nos backups.
 
 ### 🎲 Sorteio de tarefas adiadas
 Para aquelas tarefas que você vive empurrando para depois. Coloque-as no sorteio (tela 🎲 Sorteio,
