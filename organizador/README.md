@@ -50,6 +50,7 @@ uma constelação com uma estrela para cada dia em que você brilhou, os número
 ### 🌷 Jardim (antes "Rotina")
 Cada hábito é uma plantinha: semente, broto, mudinha, botão, florzinha e em flor ✦, conforme as regas dos últimos 30 dias.
 Sem água por 3 dias, ela fica com sede (murcha um pouco), mas nunca morre.
+Temas (escolha no topo do Jardim): 🌷 Flor, 🌙 Lua (de lua nova a lua cheia), ⭐ Estrela (de poeira a constelação), 💎 Cristal (de pedra bruta a geodo), 🦋 Borboleta (de ovinho a borboleta) e 🍎 Árvore (de semente a árvore com frutos).
 
 ### Abertura
 Ao abrir o app aparece, por 2 segundos, a estrela da manhã com o seu nome, a lua do dia, uma frase e as estrelas do mês. Um toque pula a abertura.
