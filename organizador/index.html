@@ -11,7 +11,7 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Caveat:wght@500;700&display=swap">
 <style>
 /* Layout: uma coluna estreita (como um caderno), barra de navegação fixa embaixo, botão + sempre à mão */
 :root{
@@ -172,7 +172,7 @@ h1 .h-space{color:var(--accent)}
 /* Navegação inferior */
 nav.tabs{position:fixed; left:0; right:0; bottom:0; z-index:20; background:var(--surface); border-top:1px solid var(--line);
   padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
-nav.tabs .inner{max-width:720px; margin:0 auto; display:grid; grid-template-columns:repeat(6,1fr); gap:2px}
+nav.tabs .inner{max-width:720px; margin:0 auto; display:grid; grid-template-columns:repeat(7,1fr); gap:2px}
 nav.tabs button{background:none; border:0; border-radius:12px; padding:6px 2px; display:flex; flex-direction:column; align-items:center; gap:2px; font-size:.7rem; font-weight:700; color:var(--muted)}
 nav.tabs button .ic{font-size:1.25rem; line-height:1}
 nav.tabs button[aria-current="page"]{color:var(--accent); background:var(--accent-soft)}
@@ -254,7 +254,7 @@ h2{font-size:1.25rem; font-weight:700; letter-spacing:-.01em}
 .space-h .go{color:var(--accent); font-size:.95rem; font-weight:500}
 /* barra de abas translúcida */
 nav.tabs{background:var(--bar); -webkit-backdrop-filter:saturate(180%) blur(20px); backdrop-filter:saturate(180%) blur(20px); border-top:.5px solid var(--line)}
-nav.tabs button{font-size:.66rem; font-weight:500; gap:3px; padding:4px 0}
+nav.tabs button{font-size:.64rem; font-weight:500; gap:3px; padding:4px 0; white-space:nowrap}
 nav.tabs button[aria-current="page"]{background:none; color:var(--accent)}
 nav.tabs .ic svg{width:26px; height:26px; display:block}
 nav.tabs .ic .f, nav.tabs button[aria-current="page"] .ic .o{display:none}
@@ -357,6 +357,71 @@ body{background-image:var(--pattern); background-size:var(--pattern-size); backg
 @media (prefers-reduced-motion: reduce){ .draw-card{animation:none} .draw-box.rolling .dice{animation:none} }
 .sug{display:flex; flex-wrap:wrap; gap:8px}
 .sug .fchip{background:var(--surface)}
+/* ===== Mural dos Sonhos: céu de madrugada (claro) e noite estrelada (escuro) ===== */
+:root{ --m-sky:linear-gradient(170deg,#FBE9F3 0%,#EBDDF8 45%,#DCE6FB 100%); --m-ink:#3B2457; --m-soft:#7A6491; --m-card:rgb(255 255 255 / .72); --m-line:rgb(122 100 145 / .22); --m-gold:#C99A3C; --m-star:#B892E0; --m-gem:#8E5FC4; }
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ --m-sky:linear-gradient(170deg,#140B26 0%,#2A1546 50%,#4A1F4F 100%); --m-ink:#F6ECFF; --m-soft:#C7B3DD; --m-card:rgb(255 255 255 / .09); --m-line:rgb(255 255 255 / .16); --m-gold:#F2CF7A; --m-star:#FFF6D8; --m-gem:#E7D1FF; } }
+:root[data-theme="dark"]{ --m-sky:linear-gradient(170deg,#140B26 0%,#2A1546 50%,#4A1F4F 100%); --m-ink:#F6ECFF; --m-soft:#C7B3DD; --m-card:rgb(255 255 255 / .09); --m-line:rgb(255 255 255 / .16); --m-gold:#F2CF7A; --m-star:#FFF6D8; --m-gem:#E7D1FF; }
+:root[data-mural]{background:var(--m-sky)}
+:root[data-mural] body{background:var(--m-sky); background-size:100% 100%; min-height:100vh; color:var(--m-ink)}
+:root[data-mural]{--accent:#A25FD6; --accent-fg:#fff; --accent-soft:rgb(162 95 214 / .16)}
+.m-top h1.m-title{font-family:"Cormorant Garamond",Georgia,serif; font-style:italic; font-weight:600; font-size:clamp(2.1rem,9vw,2.8rem); letter-spacing:0; color:var(--m-ink)}
+.m-sub{color:var(--m-soft); font-size:.92rem}
+.m-hero{position:relative; margin-top:4px; text-align:center}
+.m-sky{width:100%; height:auto; display:block; max-height:150px}
+.m-sky .tw circle{fill:var(--m-star); animation:tw 3.2s ease-in-out infinite}
+.m-sky .gem{stroke:var(--m-gem); opacity:.55} .m-sky .gstar circle{fill:var(--m-gem)}
+.m-sky .glbl{font:italic 600 7px "Cormorant Garamond",Georgia,serif; fill:var(--m-soft)}
+.m-sky .moon{fill:var(--m-gold)}
+@keyframes tw{0%,100%{opacity:.25} 50%{opacity:1}}
+.m-aff{font-family:"Cormorant Garamond",Georgia,serif; font-style:italic; font-size:1.3rem; line-height:1.3; margin:2px auto 0; max-width:30ch; color:var(--m-ink); text-wrap:balance}
+.m-years{display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:16px}
+.m-years button{border:1px solid var(--m-line); background:var(--m-card); color:var(--m-ink); border-radius:999px; padding:6px 16px; font-weight:600; -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px)}
+.m-years button[aria-pressed="true"]{background:var(--m-ink); color:var(--bg-base); border-color:transparent}
+.m-word{width:100%; border:1px solid var(--m-line); background:var(--m-card); border-radius:24px; padding:22px 18px; display:flex; flex-direction:column; align-items:center; gap:6px; color:var(--m-ink); text-align:center; -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px)}
+.m-lbl{font-size:.78rem; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--m-soft)}
+.m-w{font-family:"Cormorant Garamond",Georgia,serif; font-style:italic; font-weight:600; font-size:clamp(2.2rem,11vw,3.2rem); line-height:1.05; background:linear-gradient(90deg,#C77DDB,#E0709E,var(--m-gold)); -webkit-background-clip:text; background-clip:text; color:transparent}
+.m-int{font-size:1rem; max-width:34ch} .m-faded{color:var(--m-soft)}
+.m-h{display:flex; align-items:baseline; justify-content:space-between; gap:10px; flex-wrap:wrap}
+.m-h h2{font-family:"Cormorant Garamond",Georgia,serif; font-style:italic; font-weight:600; font-size:1.75rem; color:var(--m-ink)}
+.m-prog{color:var(--m-soft); font-size:.88rem; font-weight:600}
+.m-note{margin:0; color:var(--m-soft); font-size:.92rem}
+.m-goals{columns:2 150px; column-gap:10px}
+.m-goal{break-inside:avoid; width:100%; margin:0 0 10px; display:flex; flex-direction:column; gap:6px; text-align:left; border:0; border-radius:18px; padding:14px; background:var(--gc); color:#3B2457; box-shadow:0 6px 18px rgb(80 40 120 / .10)}
+.m-gcat{font-size:.74rem; font-weight:700; opacity:.75}
+.m-gtext{font-size:1.02rem; font-weight:600; line-height:1.3; overflow-wrap:anywhere}
+.m-goal.done{background:linear-gradient(135deg,var(--gc),#FFF3CC); box-shadow:0 0 0 2px #E9C46A, 0 8px 22px rgb(201 154 60 / .35)}
+.m-goal.done .m-gtext{text-decoration:line-through; text-decoration-color:rgb(59 36 87 / .35)}
+.m-gdone{font-size:.76rem; font-weight:700; color:#8A6414}
+.m-goal.m-add{background:transparent; border:2px dashed var(--m-line); color:var(--m-soft); box-shadow:none; align-items:center; justify-content:center; min-height:84px; font-weight:600}
+.board-d{display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:18px 14px; padding:8px 4px 4px}
+.polaroid{position:relative; border:0; background:#FFFDF9; padding:10px 10px 12px; border-radius:4px; display:flex; flex-direction:column; gap:8px; transform:rotate(var(--rot)); box-shadow:0 10px 24px rgb(40 20 60 / .22); color:#3B2457; text-align:center; transition:transform .25s}
+.polaroid:active{transform:rotate(0) scale(1.03)}
+.polaroid .tape{position:absolute; top:-9px; left:50%; width:58px; height:18px; translate:-50% 0; rotate:-4deg; background:rgb(246 193 214 / .75); border-radius:2px}
+.polaroid .ph{aspect-ratio:1; width:100%; max-width:100%; background:var(--dc,#E4CFF6); display:grid; place-items:center; overflow:hidden; border-radius:2px}
+.polaroid .ph img{width:100%; height:100%; object-fit:cover; display:block}
+.ph-e{font-size:2.6rem}
+.polaroid .cap{font-family:"Caveat",cursive; font-size:1.3rem; line-height:1.05; overflow-wrap:anywhere}
+.polaroid.add{background:var(--m-card); border:2px dashed var(--m-line); box-shadow:none; color:var(--m-soft)}
+.polaroid.add .ph{background:transparent}
+.polaroid .stamp{position:absolute; top:38%; left:50%; translate:-50% -50%; rotate:-14deg; border:2px solid #C99A3C; color:#9A6F14; background:rgb(255 248 225 / .92); border-radius:8px; padding:2px 10px; font-family:"Caveat",cursive; font-size:1.35rem; font-weight:700}
+.m-letter{width:100%; display:flex; gap:14px; align-items:center; text-align:left; border:1px solid var(--m-line); background:var(--m-card); color:var(--m-ink); border-radius:20px; padding:16px; -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px)}
+.m-env{font-size:2rem}
+.m-foot{text-align:center; color:var(--m-soft); font-family:"Cormorant Garamond",Georgia,serif; font-style:italic; font-size:1.1rem; margin:22px 0 0}
+:root[data-mural] .icon-btn{color:var(--m-ink)}
+:root[data-mural] nav.tabs button[aria-current="page"]{color:#A25FD6}
+.cat-pick{display:flex; flex-wrap:wrap; gap:6px}
+.cat-pick label{position:relative}
+.cat-pick input{position:absolute; opacity:0; pointer-events:none}
+.cat-pick span{display:inline-block; padding:7px 12px; border-radius:999px; background:var(--gc); color:#3B2457; font-weight:600; font-size:.88rem; border:2px solid transparent}
+.cat-pick input:checked + span{border-color:#3B2457}
+.cat-pick input:focus-visible + span{outline:3px solid var(--accent)}
+.d-photo{display:flex; gap:12px; align-items:center}
+.d-photo .ph{width:88px; height:88px; border-radius:10px; background:#E4CFF6; display:grid; place-items:center; overflow:hidden; flex:none}
+.d-photo .ph img{width:100%; height:100%; object-fit:cover}
+.burst{position:fixed; left:50%; top:45%; z-index:60; pointer-events:none}
+.burst i{position:absolute; font-style:normal; font-size:20px; animation:burst 1.2s ease-out forwards}
+@keyframes burst{to{transform:rotate(var(--a)) translateY(calc(-1 * var(--d))) rotate(calc(-1 * var(--a))); opacity:0}}
+@media (prefers-reduced-motion: reduce){ .m-sky .tw circle{animation:none} .burst{display:none} }
 </style>
 </head>
 <body>
@@ -373,8 +438,9 @@ body{background-image:var(--pattern); background-size:var(--pattern-size); backg
     <button data-view="tarefas"><span class="ic"><svg class="o" aria-hidden="true" viewBox="0 0 256 256" fill="currentColor"><path d="M224,128a8,8,0,0,1-8,8H128a8,8,0,0,1,0-16h88A8,8,0,0,1,224,128ZM128,72h88a8,8,0,0,0,0-16H128a8,8,0,0,0,0,16Zm88,112H128a8,8,0,0,0,0,16h88a8,8,0,0,0,0-16ZM82.34,42.34,56,68.69,45.66,58.34A8,8,0,0,0,34.34,69.66l16,16a8,8,0,0,0,11.32,0l32-32A8,8,0,0,0,82.34,42.34Zm0,64L56,132.69,45.66,122.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32,0l32-32a8,8,0,0,0-11.32-11.32Zm0,64L56,196.69,45.66,186.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32,0l32-32a8,8,0,0,0-11.32-11.32Z"/></svg><svg class="f" aria-hidden="true" viewBox="0 0 256 256" fill="currentColor"><path d="M208,32H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM117.66,149.66l-32,32a8,8,0,0,1-11.32,0l-16-16a8,8,0,0,1,11.32-11.32L80,164.69l26.34-26.35a8,8,0,0,1,11.32,11.32Zm0-64-32,32a8,8,0,0,1-11.32,0l-16-16A8,8,0,0,1,69.66,90.34L80,100.69l26.34-26.35a8,8,0,0,1,11.32,11.32ZM192,168H144a8,8,0,0,1,0-16h48a8,8,0,0,1,0,16Zm0-64H144a8,8,0,0,1,0-16h48a8,8,0,0,1,0,16Z"/></svg></span>Tarefas</button>
     <button data-view="agenda"><span class="ic"><svg class="o" aria-hidden="true" viewBox="0 0 256 256" fill="currentColor"><path d="M208,32H184V24a8,8,0,0,0-16,0v8H88V24a8,8,0,0,0-16,0v8H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM72,48v8a8,8,0,0,0,16,0V48h80v8a8,8,0,0,0,16,0V48h24V80H48V48ZM208,208H48V96H208V208Z"/></svg><svg class="f" aria-hidden="true" viewBox="0 0 256 256" fill="currentColor"><path d="M208,32H184V24a8,8,0,0,0-16,0v8H88V24a8,8,0,0,0-16,0v8H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32Zm0,48H48V48H72v8a8,8,0,0,0,16,0V48h80v8a8,8,0,0,0,16,0V48h24Z"/></svg></span>Agenda</button>
     <button data-view="rotina"><span class="ic"><svg class="o" aria-hidden="true" viewBox="0 0 256 256" fill="currentColor"><path d="M224,48V96a8,8,0,0,1-8,8H168a8,8,0,0,1,0-16h28.69L182.06,73.37a79.56,79.56,0,0,0-56.13-23.43h-.45A79.52,79.52,0,0,0,69.59,72.71,8,8,0,0,1,58.41,61.27a96,96,0,0,1,135,.79L208,76.69V48a8,8,0,0,1,16,0ZM186.41,183.29a80,80,0,0,1-112.47-.66L59.31,168H88a8,8,0,0,0,0-16H40a8,8,0,0,0-8,8v48a8,8,0,0,0,16,0V179.31l14.63,14.63A95.43,95.43,0,0,0,130,222.06h.53a95.36,95.36,0,0,0,67.07-27.33,8,8,0,0,0-11.18-11.44Z"/></svg><svg class="f" aria-hidden="true" viewBox="0 0 256 256" fill="currentColor"><path d="M224,48V96a8,8,0,0,1-8,8H168a8,8,0,0,1-5.66-13.66L180.65,72a79.48,79.48,0,0,0-54.72-22.09h-.45A79.52,79.52,0,0,0,69.59,72.71,8,8,0,0,1,58.41,61.27,96,96,0,0,1,192,60.7l18.36-18.36A8,8,0,0,1,224,48ZM186.41,183.29A80,80,0,0,1,75.35,184l18.31-18.31A8,8,0,0,0,88,152H40a8,8,0,0,0-8,8v48a8,8,0,0,0,13.66,5.66L64,195.3a95.42,95.42,0,0,0,66,26.76h.53a95.36,95.36,0,0,0,67.07-27.33,8,8,0,0,0-11.18-11.44Z"/></svg></span>Rotina</button>
-    <button data-view="conteudo"><span class="ic"><svg class="o" aria-hidden="true" viewBox="0 0 256 256" fill="currentColor"><path d="M216,104H102.09L210,75.51a8,8,0,0,0,5.68-9.84l-8.16-30a15.93,15.93,0,0,0-19.42-11.13L35.81,64.74a15.75,15.75,0,0,0-9.7,7.4,15.51,15.51,0,0,0-1.55,12L32,111.56c0,.14,0,.29,0,.44v88a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V112A8,8,0,0,0,216,104ZM192.16,40l6,22.07-22.62,6L147.42,51.83Zm-66.69,17.6,28.12,16.24-36.94,9.75L88.53,67.37Zm-79.4,44.62-6-22.08,26.5-7L94.69,89.4ZM208,200H48V120H208v80Z"/></svg><svg class="f" aria-hidden="true" viewBox="0 0 256 256" fill="currentColor"><path d="M216,104H102.09L210,75.51a8,8,0,0,0,5.68-9.84l-8.16-30a15.93,15.93,0,0,0-19.42-11.13L35.81,64.74a15.75,15.75,0,0,0-9.7,7.4,15.51,15.51,0,0,0-1.55,12L32,111.56c0,.14,0,.29,0,.44v88a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V112A8,8,0,0,0,216,104ZM192.16,40l6,22.07L164.57,71,136.44,54.72ZM77.55,70.27l28.12,16.24-59.6,15.73-6-22.08Z"/></svg></span>Conteúdo</button>
+    <button data-view="conteudo"><span class="ic"><svg class="o" aria-hidden="true" viewBox="0 0 256 256" fill="currentColor"><path d="M216,104H102.09L210,75.51a8,8,0,0,0,5.68-9.84l-8.16-30a15.93,15.93,0,0,0-19.42-11.13L35.81,64.74a15.75,15.75,0,0,0-9.7,7.4,15.51,15.51,0,0,0-1.55,12L32,111.56c0,.14,0,.29,0,.44v88a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V112A8,8,0,0,0,216,104ZM192.16,40l6,22.07-22.62,6L147.42,51.83Zm-66.69,17.6,28.12,16.24-36.94,9.75L88.53,67.37Zm-79.4,44.62-6-22.08,26.5-7L94.69,89.4ZM208,200H48V120H208v80Z"/></svg><svg class="f" aria-hidden="true" viewBox="0 0 256 256" fill="currentColor"><path d="M216,104H102.09L210,75.51a8,8,0,0,0,5.68-9.84l-8.16-30a15.93,15.93,0,0,0-19.42-11.13L35.81,64.74a15.75,15.75,0,0,0-9.7,7.4,15.51,15.51,0,0,0-1.55,12L32,111.56c0,.14,0,.29,0,.44v88a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V112A8,8,0,0,0,216,104ZM192.16,40l6,22.07L164.57,71,136.44,54.72ZM77.55,70.27l28.12,16.24-59.6,15.73-6-22.08Z"/></svg></span>Posts</button>
     <button data-view="foco"><span class="ic"><svg class="o" aria-hidden="true" viewBox="0 0 256 256" fill="currentColor"><path d="M221.87,83.16A104.1,104.1,0,1,1,195.67,49l22.67-22.68a8,8,0,0,1,11.32,11.32l-96,96a8,8,0,0,1-11.32-11.32l27.72-27.72a40,40,0,1,0,17.87,31.09,8,8,0,1,1,16-.9,56,56,0,1,1-22.38-41.65L184.3,60.39a87.88,87.88,0,1,0,23.13,29.67,8,8,0,0,1,14.44-6.9Z"/></svg><svg class="f" aria-hidden="true" viewBox="0 0 256 256" fill="currentColor"><path d="M221.87,83.16A104.1,104.1,0,1,1,195.67,49l22.67-22.68a8,8,0,0,1,11.32,11.32L167.6,99.71h0l-37.71,37.71-23.95,23.95a40,40,0,0,0,62-35.67,8,8,0,1,1,16-.9,56,56,0,0,1-95.5,42.79h0a56,56,0,0,1,73.13-84.43L184.3,60.39a87.88,87.88,0,1,0,23.13,29.67,8,8,0,0,1,14.44-6.9Z"/></svg></span>Foco</button>
+    <button data-view="mural"><span class="ic"><svg class="o" aria-hidden="true" viewBox="0 0 256 256" fill="currentColor"><path d="M197.58,129.06,146,110l-19-51.62a15.92,15.92,0,0,0-29.88,0L78,110l-51.62,19a15.92,15.92,0,0,0,0,29.88L78,178l19,51.62a15.92,15.92,0,0,0,29.88,0L146,178l51.62-19a15.92,15.92,0,0,0,0-29.88ZM137,164.22a8,8,0,0,0-4.74,4.74L112,223.85,91.78,169A8,8,0,0,0,87,164.22L32.15,144,87,123.78A8,8,0,0,0,91.78,119L112,64.15,132.22,119a8,8,0,0,0,4.74,4.74L191.85,144ZM144,40a8,8,0,0,1,8-8h16V16a8,8,0,0,1,16,0V32h16a8,8,0,0,1,0,16H184V64a8,8,0,0,1-16,0V48H152A8,8,0,0,1,144,40ZM248,88a8,8,0,0,1-8,8h-8v8a8,8,0,0,1-16,0V96h-8a8,8,0,0,1,0-16h8V72a8,8,0,0,1,16,0v8h8A8,8,0,0,1,248,88Z"/></svg><svg class="f" aria-hidden="true" viewBox="0 0 256 256" fill="currentColor"><path d="M208,144a15.78,15.78,0,0,1-10.42,14.94L146,178l-19,51.62a15.92,15.92,0,0,1-29.88,0L78,178l-51.62-19a15.92,15.92,0,0,1,0-29.88L78,110l19-51.62a15.92,15.92,0,0,1,29.88,0L146,110l51.62,19A15.78,15.78,0,0,1,208,144ZM152,48h16V64a8,8,0,0,0,16,0V48h16a8,8,0,0,0,0-16H184V16a8,8,0,0,0-16,0V32H152a8,8,0,0,0,0,16Zm88,32h-8V72a8,8,0,0,0-16,0v8h-8a8,8,0,0,0,0,16h8v8a8,8,0,0,0,16,0V96h8a8,8,0,0,0,0-16Z"/></svg></span>Mural</button>
   </div>
 </nav>
 
@@ -463,7 +529,7 @@ function normalize(){
   const base=seed();
   S.settings=Object.assign(base.settings,S.settings||{});
   S.focus=Object.assign(base.focus,S.focus||{});
-  S.habits=S.habits||[]; S.content=S.content||[]; S.weeks=S.weeks||{}; S.potWins=S.potWins||0;
+  S.habits=S.habits||[]; S.content=S.content||[]; S.weeks=S.weeks||{}; S.potWins=S.potWins||0; S.vision=Object.assign({years:{}, dreams:[]}, S.vision||{});
   // versão antiga tinha 6 áreas: converte para os 3 espaços + etiquetas
   const OLD={nutri:['consultorio',''], estudos:['pessoal','estudos'], academia:['pessoal','academia'], redes:['pessoal','redes']};
   for(const x of [...S.tasks, ...S.habits]){
@@ -606,7 +672,7 @@ function spaceBarHTML(){
 function headerHTML(title, sub){
   const sp=space!=='todas'?AREA[space]:null;
   return `<header class="top"><div><h1>${sp&&view!=='conteudo'?`<span class="h-space">${ico(sp)} ${sp.nome}</span> · `:''}${title}</h1>${sub?`<div class="sub">${sub}</div>`:''}</div>
-    <button class="icon-btn" data-act="settings" aria-label="Configurações e backup"><svg class="o" aria-hidden="true" viewBox="0 0 256 256" fill="currentColor"><path d="M128,80a48,48,0,1,0,48,48A48.05,48.05,0,0,0,128,80Zm0,80a32,32,0,1,1,32-32A32,32,0,0,1,128,160Zm109.94-52.79a8,8,0,0,0-3.89-5.4l-29.83-17-.12-33.62a8,8,0,0,0-2.83-6.08,111.91,111.91,0,0,0-36.72-20.67,8,8,0,0,0-6.46.59L128,41.85,97.88,25a8,8,0,0,0-6.47-.6A112.1,112.1,0,0,0,54.73,45.15a8,8,0,0,0-2.83,6.07l-.15,33.65-29.83,17a8,8,0,0,0-3.89,5.4,106.47,106.47,0,0,0,0,41.56,8,8,0,0,0,3.89,5.4l29.83,17,.12,33.62a8,8,0,0,0,2.83,6.08,111.91,111.91,0,0,0,36.72,20.67,8,8,0,0,0,6.46-.59L128,214.15,158.12,231a7.91,7.91,0,0,0,3.9,1,8.09,8.09,0,0,0,2.57-.42,112.1,112.1,0,0,0,36.68-20.73,8,8,0,0,0,2.83-6.07l.15-33.65,29.83-17a8,8,0,0,0,3.89-5.4A106.47,106.47,0,0,0,237.94,107.21Zm-15,34.91-28.57,16.25a8,8,0,0,0-3,3c-.58,1-1.19,2.06-1.81,3.06a7.94,7.94,0,0,0-1.22,4.21l-.15,32.25a95.89,95.89,0,0,1-25.37,14.3L134,199.13a8,8,0,0,0-3.91-1h-.19c-1.21,0-2.43,0-3.64,0a8.08,8.08,0,0,0-4.1,1l-28.84,16.1A96,96,0,0,1,67.88,201l-.11-32.2a8,8,0,0,0-1.22-4.22c-.62-1-1.23-2-1.8-3.06a8.09,8.09,0,0,0-3-3.06l-28.6-16.29a90.49,90.49,0,0,1,0-28.26L61.67,97.63a8,8,0,0,0,3-3c.58-1,1.19-2.06,1.81-3.06a7.94,7.94,0,0,0,1.22-4.21l.15-32.25a95.89,95.89,0,0,1,25.37-14.3L122,56.87a8,8,0,0,0,4.1,1c1.21,0,2.43,0,3.64,0a8.08,8.08,0,0,0,4.1-1l28.84-16.1A96,96,0,0,1,188.12,55l.11,32.2a8,8,0,0,0,1.22,4.22c.62,1,1.23,2,1.8,3.06a8.09,8.09,0,0,0,3,3.06l28.6,16.29A90.49,90.49,0,0,1,222.9,142.12Z"/></svg></button></header>${view==='conteudo'?'':spaceBarHTML()}`;
+    <button class="icon-btn" data-act="settings" aria-label="Configurações e backup"><svg class="o" aria-hidden="true" viewBox="0 0 256 256" fill="currentColor"><path d="M128,80a48,48,0,1,0,48,48A48.05,48.05,0,0,0,128,80Zm0,80a32,32,0,1,1,32-32A32,32,0,0,1,128,160Zm109.94-52.79a8,8,0,0,0-3.89-5.4l-29.83-17-.12-33.62a8,8,0,0,0-2.83-6.08,111.91,111.91,0,0,0-36.72-20.67,8,8,0,0,0-6.46.59L128,41.85,97.88,25a8,8,0,0,0-6.47-.6A112.1,112.1,0,0,0,54.73,45.15a8,8,0,0,0-2.83,6.07l-.15,33.65-29.83,17a8,8,0,0,0-3.89,5.4,106.47,106.47,0,0,0,0,41.56,8,8,0,0,0,3.89,5.4l29.83,17,.12,33.62a8,8,0,0,0,2.83,6.08,111.91,111.91,0,0,0,36.72,20.67,8,8,0,0,0,6.46-.59L128,214.15,158.12,231a7.91,7.91,0,0,0,3.9,1,8.09,8.09,0,0,0,2.57-.42,112.1,112.1,0,0,0,36.68-20.73,8,8,0,0,0,2.83-6.07l.15-33.65,29.83-17a8,8,0,0,0,3.89-5.4A106.47,106.47,0,0,0,237.94,107.21Zm-15,34.91-28.57,16.25a8,8,0,0,0-3,3c-.58,1-1.19,2.06-1.81,3.06a7.94,7.94,0,0,0-1.22,4.21l-.15,32.25a95.89,95.89,0,0,1-25.37,14.3L134,199.13a8,8,0,0,0-3.91-1h-.19c-1.21,0-2.43,0-3.64,0a8.08,8.08,0,0,0-4.1,1l-28.84,16.1A96,96,0,0,1,67.88,201l-.11-32.2a8,8,0,0,0-1.22-4.22c-.62-1-1.23-2-1.8-3.06a8.09,8.09,0,0,0-3-3.06l-28.6-16.29a90.49,90.49,0,0,1,0-28.26L61.67,97.63a8,8,0,0,0,3-3c.58-1,1.19-2.06,1.81-3.06a7.94,7.94,0,0,0,1.22-4.21l.15-32.25a95.89,95.89,0,0,1,25.37-14.3L122,56.87a8,8,0,0,0,4.1,1c1.21,0,2.43,0,3.64,0a8.08,8.08,0,0,0,4.1-1l28.84-16.1A96,96,0,0,1,188.12,55l.11,32.2a8,8,0,0,0,1.22,4.22c.62,1,1.23,2,1.8,3.06a8.09,8.09,0,0,0,3,3.06l28.6,16.29A90.49,90.49,0,0,1,222.9,142.12Z"/></svg></button></header>${(view==='conteudo'||view==='mural')?'':spaceBarHTML()}`;
 }
 function captureHTML(ph){
   return `<form class="capture" data-form="capture"><input id="cap-${view}" name="q" autocomplete="off" enterkeyhint="done" placeholder="${ph||(space==='todas'?'O que precisa lembrar?':'Anotar em '+AREA[space].nome+'…')}" aria-label="Anotar tarefa"><button>Anotar</button></form>`;
@@ -849,6 +915,152 @@ function rollDraw(){
   step();
 }
 
+/* ================== Mural dos Sonhos ================== */
+const GOAL_CATS=[
+  {id:'amor',nome:'Amor & relações',e:'💖',c:'#F6C1D6'},
+  {id:'saude',nome:'Saúde & corpo',e:'🌿',c:'#C9E8D2'},
+  {id:'carreira',nome:'Carreira & dinheiro',e:'💰',c:'#F6E0AE'},
+  {id:'estudos',nome:'Estudos & crescimento',e:'📚',c:'#D5D2F6'},
+  {id:'lar',nome:'Casa & lar',e:'🏡',c:'#F4D4C2'},
+  {id:'espirito',nome:'Espiritualidade',e:'🔮',c:'#E4CFF6'},
+  {id:'viagens',nome:'Viagens & experiências',e:'✈️',c:'#C7E1F4'},
+  {id:'criar',nome:'Criatividade & redes',e:'🎨',c:'#F7CDEB'},
+];
+const GCAT=Object.fromEntries(GOAL_CATS.map(c=>[c.id,c]));
+const MOONS=[['🌑','Lua nova','tempo de plantar intenções'],['🌒','Lua crescente','hora dos primeiros passos'],['🌓','Quarto crescente','ação e coragem'],['🌔','Lua gibosa','ajuste os detalhes e persista'],['🌕','Lua cheia','celebre o que floresceu'],['🌖','Lua disseminadora','agradeça e compartilhe'],['🌗','Quarto minguante','solte o que não serve mais'],['🌘','Lua balsâmica','descanse e sonhe o próximo ciclo']];
+function moonNow(d=new Date()){ const syn=29.530588853, ref=Date.UTC(2000,0,6,18,14); const age=(((d-ref)/864e5)%syn+syn)%syn; return MOONS[Math.floor(age/syn*8+.5)%8]; }
+const AFFIRM=['Eu sou a estrela da manhã da minha própria vida.','O universo conspira a meu favor.','Minha curiosidade de geminiana é o meu superpoder.','Eu mereço tudo o que estou construindo.','Cada pequeno passo me aproxima dos meus sonhos.','Eu confio no tempo das coisas.','Sou luz, sou leveza, sou movimento.','O que é meu encontra o caminho até mim.','Eu escolho florescer, mesmo devagar.','Duas versões de mim, uma só direção: a dos meus sonhos.'];
+function affirmToday(){ const d=new Date(); const n=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5); return AFFIRM[n%AFFIRM.length]; }
+let muralYear=null;
+function defaultYear(){ const d=new Date(); return String(d.getMonth()===11?d.getFullYear()+1:d.getFullYear()); }
+function yearData(y){ return S.vision.years[y]||(S.vision.years[y]={word:'',intention:'',letter:'',goals:[]}); }
+function imgKey(id){ return KEY+':img:'+id; }
+function imgSrc(id){ try{ return id?localStorage.getItem(imgKey(id))||'':''; }catch(e){ return ''; } }
+function moonProgress(done,total){ if(!total) return '🌑'; return ['🌑','🌒','🌓','🌔','🌕'][Math.round(done/total*4)]; }
+function viewMural(){
+  const y=muralYear||defaultYear(); const yd=yearData(y);
+  const years=[...new Set([...Object.keys(S.vision.years).filter(k=>{const v=S.vision.years[k]; return v.goals.length||v.word||v.intention||v.letter;}), defaultYear(), y])].sort();
+  const [me,mn,mt]=moonNow();
+  const done=yd.goals.filter(g=>g.done).length, total=yd.goals.length;
+  const nm=S.settings.name||'você';
+  const open=new Date()>=new Date(+y+1,0,1);
+  const goals=yd.goals.map((g,i)=>{ const c=GCAT[g.cat]||GCAT.espirito; return `<button class="m-goal ${g.done?'done':''}" style="--gc:${c.c}" data-act="mGoal" data-i="${i}">
+      <span class="m-gcat">${c.e} ${esc(c.nome)}</span><span class="m-gtext">${esc(g.text)}</span>
+      ${g.done?`<span class="m-gdone">✨ Realizada${g.doneAt?' em '+new Date(g.doneAt).toLocaleDateString('pt-BR'):''}</span>`:''}</button>`; }).join('');
+  const dreams=S.vision.dreams.map((d,i)=>{ const src=imgSrc(d.img); return `<button class="polaroid ${d.done?'done':''}" style="--rot:${[-3,2,-1.5,3,-2.5,1][i%6]}deg; --dc:${d.color||'#E4CFF6'}" data-act="mDream" data-i="${i}">
+      <span class="tape" aria-hidden="true"></span>
+      <span class="ph">${src?`<img src="${src}" alt="">`:`<span class="ph-e">${d.emoji||'✨'}</span>`}</span>
+      <span class="cap">${esc(d.text)}</span>
+      ${d.done?`<span class="stamp">realizado ✨</span>`:''}</button>`; }).join('');
+  return `<header class="top m-top"><div><h1 class="m-title">Mural dos Sonhos</h1><div class="m-sub">♊ ${me} ${mn} · ${mt}</div></div>
+      <button class="icon-btn" data-act="settings" aria-label="Configurações e backup">${GEAR_SVG}</button></header>
+    <section class="m-hero">${GEMINI_SVG}<p class="m-aff">“${esc(affirmToday())}”</p></section>
+    <div class="m-years" role="group" aria-label="Escolher ano">${years.map(k=>`<button data-act="mYear" data-y="${k}" aria-pressed="${k===y}">${k}</button>`).join('')}<button data-act="mYearNew" aria-label="Outro ano">+</button></div>
+
+    <section class="block"><button class="m-word" data-act="mYearEdit">
+      <span class="m-lbl">Minha palavra para ${y}</span>
+      <span class="m-w">${yd.word?esc(yd.word):'toque para escolher ✍️'}</span>
+      ${yd.intention?`<span class="m-int">${esc(yd.intention)}</span>`:`<span class="m-int m-faded">Uma frase que resume o ano que você quer viver</span>`}
+    </button></section>
+
+    <section class="block"><div class="m-h"><h2>Metas de ${y}</h2><span class="m-prog" title="${done} de ${total} realizadas">${moonProgress(done,total)} ${done} de ${total}</span></div>
+      <div class="m-goals">${goals}<button class="m-goal m-add" data-act="mGoalNew">＋ Nova meta</button></div>
+    </section>
+
+    <section class="block"><div class="m-h"><h2>Quadro dos Sonhos</h2><span class="m-prog">o impossível é só o ainda não</span></div>
+      <p class="m-note">Para os sonhos grandes, aqueles que parecem impossíveis. Coloque uma foto que represente cada um.</p>
+      <div class="board-d">${dreams}<button class="polaroid add" style="--rot:1deg" data-act="mDreamNew"><span class="ph"><span class="ph-e">＋</span></span><span class="cap">Novo sonho</span></button></div>
+    </section>
+
+    <section class="block"><button class="m-letter" data-act="mLetter">
+      <span class="m-env" aria-hidden="true">💌</span>
+      <span><b>Carta para ${esc(nm)} de ${+y+1}</b><br>${yd.letter?(open?esc(yd.letter).slice(0,140)+(yd.letter.length>140?'…':''):`Lacrada até 1º de janeiro de ${+y+1} 🔒`):'Escreva o que você espera sentir quando ler isto daqui a um ano.'}</span>
+    </button></section>
+    <p class="m-foot">Tudo fica guardado aqui, ano após ano. Lá na frente você vai poder ver tudo o que sonhou. ✨</p>`;
+}
+const GEAR_SVG='<svg class="o" aria-hidden="true" viewBox="0 0 256 256" fill="currentColor"><path d="M128,80a48,48,0,1,0,48,48A48.05,48.05,0,0,0,128,80Zm0,80a32,32,0,1,1,32-32A32,32,0,0,1,128,160Zm109.94-52.79a8,8,0,0,0-3.89-5.4l-29.83-17-.12-33.62a8,8,0,0,0-2.83-6.08,111.91,111.91,0,0,0-36.72-20.67,8,8,0,0,0-6.46.59L128,41.85,97.88,25a8,8,0,0,0-6.47-.6A112.1,112.1,0,0,0,54.73,45.15a8,8,0,0,0-2.83,6.07l-.15,33.65-29.83,17a8,8,0,0,0-3.89,5.4,106.47,106.47,0,0,0,0,41.56,8,8,0,0,0,3.89,5.4l29.83,17,.12,33.62a8,8,0,0,0,2.83,6.08,111.91,111.91,0,0,0,36.72,20.67,8,8,0,0,0,6.46-.59L128,214.15,158.12,231a7.91,7.91,0,0,0,3.9,1,8.09,8.09,0,0,0,2.57-.42,112.1,112.1,0,0,0,36.68-20.73,8,8,0,0,0,2.83-6.07l.15-33.65,29.83-17a8,8,0,0,0,3.89-5.4A106.47,106.47,0,0,0,237.94,107.21Zm-15,34.91-28.57,16.25a8,8,0,0,0-3,3c-.58,1-1.19,2.06-1.81,3.06a7.94,7.94,0,0,0-1.22,4.21l-.15,32.25a95.89,95.89,0,0,1-25.37,14.3L134,199.13a8,8,0,0,0-3.91-1h-.19c-1.21,0-2.43,0-3.64,0a8.08,8.08,0,0,0-4.1,1l-28.84,16.1A96,96,0,0,1,67.88,201l-.11-32.2a8,8,0,0,0-1.22-4.22c-.62-1-1.23-2-1.8-3.06a8.09,8.09,0,0,0-3-3.06l-28.6-16.29a90.49,90.49,0,0,1,0-28.26L61.67,97.63a8,8,0,0,0,3-3c.58-1,1.19-2.06,1.81-3.06a7.94,7.94,0,0,0,1.22-4.21l.15-32.25a95.89,95.89,0,0,1,25.37-14.3L122,56.87a8,8,0,0,0,4.1,1c1.21,0,2.43,0,3.64,0a8.08,8.08,0,0,0,4.1-1l28.84-16.1A96,96,0,0,1,188.12,55l.11,32.2a8,8,0,0,0,1.22,4.22c.62,1,1.23,2,1.8,3.06a8.09,8.09,0,0,0,3,3.06l28.6,16.29A90.49,90.49,0,0,1,222.9,142.12Z"/></svg>';
+const GEMINI_SVG=`<svg class="m-sky" viewBox="0 0 320 120" aria-hidden="true">
+  <g class="tw">${[[18,20,1.2],[60,88,1],[96,30,1.6],[140,100,1],[200,18,1.3],[236,92,1.1],[290,40,1.4],[304,104,1],[170,60,.9],[40,56,.8],[262,64,.8]].map(([x,y,r],i)=>`<circle cx="${x}" cy="${y}" r="${r}" style="animation-delay:${i*.37}s"/>`).join('')}</g>
+  <g class="gem" fill="none" stroke-width="1" stroke-linecap="round"><path d="M118 28 L126 52 L130 82 L122 106 M118 28 L150 22 M126 52 L156 48 L162 78 L172 104 M150 22 L156 48 M130 82 L106 92"/></g>
+  <g class="gstar">${[[118,28,3.2],[150,22,3],[126,52,2],[156,48,2],[130,82,2],[162,78,2],[122,106,1.8],[172,104,1.8],[106,92,1.6]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g>
+  <text x="112" y="16" class="glbl">Castor</text><text x="146" y="12" class="glbl">Pólux</text>
+  <path class="moon" d="M262 22a16 16 0 1 0 14 24a13 13 0 1 1-14-24z"/>
+</svg>`;
+function compressImage(file){ return new Promise((res,rej)=>{ const r=new FileReader(); r.onerror=rej; r.onload=()=>{ const im=new Image(); im.onerror=rej; im.onload=()=>{ const m=900, k=Math.min(1,m/Math.max(im.width,im.height)); const c=document.createElement('canvas'); c.width=Math.round(im.width*k); c.height=Math.round(im.height*k); c.getContext('2d').drawImage(im,0,0,c.width,c.height); res(c.toDataURL('image/jpeg',.78)); }; im.src=r.result; }; r.readAsDataURL(file); }); }
+let mEdit=null;
+function openGoal(i){
+  const y=muralYear||defaultYear(); const g=i==null?{text:'',cat:'espirito',note:'',done:false}:{...yearData(y).goals[i]};
+  mEdit={type:'goal', i, y}; dlgForm.dataset.kind='mgoal';
+  dlgForm.innerHTML=`<div class="modal-h"><h2>${i==null?'Nova meta':'Meta'} de ${y}</h2><button type="button" class="icon-btn" data-dlg="close" aria-label="Fechar">✕</button></div>
+  <div class="field"><label for="g-text">O que você quer realizar?</label><textarea id="g-text" rows="2" placeholder="Ex.: Atender 20 pacientes por semana" required>${esc(g.text)}</textarea></div>
+  <div class="field"><span class="lbl">Área da vida</span><div class="cat-pick">${GOAL_CATS.map(c=>`<label style="--gc:${c.c}"><input type="radio" name="g-cat" value="${c.id}" ${c.id===g.cat?'checked':''}><span>${c.e} ${c.nome}</span></label>`).join('')}</div></div>
+  <div class="field"><label for="g-note">Por que isso importa para você?</label><textarea id="g-note" rows="2" placeholder="Opcional">${esc(g.note||'')}</textarea></div>
+  <label class="toggle"><input type="checkbox" id="g-done" ${g.done?'checked':''}> ✨ Já realizei!</label>
+  <div class="modal-f">${i==null?'<span></span>':`<button type="button" class="btn danger" data-dlg="mDel">Apagar</button>`}<button class="btn" type="submit">Salvar</button></div>`;
+  dlg.showModal();
+}
+function saveGoal(){
+  const g=id=>document.getElementById(id); const text=g('g-text').value.trim(); if(!text){ g('g-text').focus(); return false; }
+  const list=yearData(mEdit.y).goals; const old=mEdit.i==null?{}:list[mEdit.i];
+  const done=g('g-done').checked;
+  const item={...old, text, cat:(dlgForm.querySelector('[name=g-cat]:checked')||{}).value||'espirito', note:g('g-note').value.trim(), done, doneAt:done?(old.doneAt||Date.now()):null};
+  if(mEdit.i==null) list.push(item); else list[mEdit.i]=item;
+  save(); render(); if(done&&!old.done) starBurst(); return true;
+}
+function openDream(i){
+  const d=i==null?{text:'',emoji:'🌙',color:'#E4CFF6',why:'',done:false}:{...S.vision.dreams[i]};
+  mEdit={type:'dream', i, img:d.img||null, newImg:null}; dlgForm.dataset.kind='mdream';
+  const src=imgSrc(d.img);
+  dlgForm.innerHTML=`<div class="modal-h"><h2>${i==null?'Novo sonho':'Sonho'}</h2><button type="button" class="icon-btn" data-dlg="close" aria-label="Fechar">✕</button></div>
+  <div class="field"><label for="d-text">Qual é o sonho?</label><textarea id="d-text" rows="2" placeholder="Ex.: Ter minha própria clínica" required>${esc(d.text)}</textarea></div>
+  <div class="field"><span class="lbl">Foto que representa esse sonho</span>
+    <div class="d-photo"><span class="ph" id="d-prev">${src?`<img src="${src}" alt="">`:`<span class="ph-e">${d.emoji||'🌙'}</span>`}</span>
+    <div class="row-btns" style="justify-content:flex-start"><label class="btn small ghost" for="d-file">📷 Escolher foto</label>${src?`<button type="button" class="btn small ghost" data-dlg="dNoImg">Tirar foto</button>`:''}</div>
+    <input type="file" id="d-file" accept="image/*" hidden></div>
+    <div class="hint" style="display:block">Pode ser uma foto da galeria ou um print do Pinterest.</div></div>
+  <div class="grid2"><div class="field"><label for="d-emoji">Ou um emoji</label><input id="d-emoji" maxlength="4" value="${esc(d.emoji||'🌙')}"></div>
+    <div class="field"><label for="d-color">Cor do cartão</label><select id="d-color">${[['#E4CFF6','Lavanda'],['#F6C1D6','Rosa'],['#F6E0AE','Dourado'],['#C9E8D2','Verde-água'],['#C7E1F4','Céu']].map(([v,l])=>`<option value="${v}" ${v===d.color?'selected':''}>${l}</option>`).join('')}</select></div></div>
+  <div class="field"><label for="d-why">Primeiro passo possível</label><textarea id="d-why" rows="2" placeholder="Ex.: Pesquisar quanto custa alugar uma sala">${esc(d.why||'')}</textarea></div>
+  <label class="toggle"><input type="checkbox" id="d-done" ${d.done?'checked':''}> ✨ Realizei esse sonho!</label>
+  <div class="modal-f">${i==null?'<span></span>':`<button type="button" class="btn danger" data-dlg="mDel">Apagar</button>`}<button class="btn" type="submit">Salvar</button></div>`;
+  document.getElementById('d-file').addEventListener('change',async e=>{ const f=e.target.files[0]; if(!f) return; try{ mEdit.newImg=await compressImage(f); document.getElementById('d-prev').innerHTML=`<img src="${mEdit.newImg}" alt="">`; }catch(err){ toast('Não consegui abrir a foto','Tente outra imagem (JPG ou PNG).'); } });
+  dlg.showModal();
+}
+function saveDream(){
+  const g=id=>document.getElementById(id); const text=g('d-text').value.trim(); if(!text){ g('d-text').focus(); return false; }
+  const old=mEdit.i==null?{id:uid(), createdAt:Date.now()}:S.vision.dreams[mEdit.i];
+  let img=mEdit.img;
+  if(mEdit.newImg){ const id=uid(); try{ localStorage.setItem(imgKey(id), mEdit.newImg); if(img) localStorage.removeItem(imgKey(img)); img=id; }catch(e){ toast('Sem espaço para a foto','O celular está sem espaço para guardar mais fotos no app. Tente uma foto menor ou apague outra.'); } }
+  const done=g('d-done').checked;
+  const item={...old, text, emoji:g('d-emoji').value.trim()||'✨', color:g('d-color').value, why:g('d-why').value.trim(), img, done, doneAt:done?(old.doneAt||Date.now()):null};
+  if(mEdit.i==null) S.vision.dreams.push(item); else S.vision.dreams[mEdit.i]=item;
+  save(); render(); if(done&&!old.done) starBurst(); return true;
+}
+function openYear(){
+  const y=muralYear||defaultYear(); const yd=yearData(y); mEdit={type:'year', y}; dlgForm.dataset.kind='myear';
+  dlgForm.innerHTML=`<div class="modal-h"><h2>${y}</h2><button type="button" class="icon-btn" data-dlg="close" aria-label="Fechar">✕</button></div>
+  <div class="field"><label for="y-word">Minha palavra para ${y}</label><input id="y-word" maxlength="24" value="${esc(yd.word)}" placeholder="Ex.: Florescer, Coragem, Expansão"></div>
+  <div class="field"><label for="y-int">Intenção do ano</label><textarea id="y-int" rows="3" placeholder="Ex.: Viver com mais leveza, cuidar de mim e fazer meu trabalho crescer">${esc(yd.intention)}</textarea></div>
+  <div class="modal-f"><span></span><button class="btn" type="submit">Salvar</button></div>`;
+  dlg.showModal();
+}
+function saveYear(){ const g=id=>document.getElementById(id); const yd=yearData(mEdit.y); yd.word=g('y-word').value.trim(); yd.intention=g('y-int').value.trim(); save(); render(); return true; }
+function openLetter(){
+  const y=muralYear||defaultYear(); const yd=yearData(y); mEdit={type:'letter', y}; dlgForm.dataset.kind='mletter';
+  const nm=S.settings.name||'você'; const open=new Date()>=new Date(+y+1,0,1);
+  dlgForm.innerHTML=`<div class="modal-h"><h2>💌 Carta para ${esc(nm)} de ${+y+1}</h2><button type="button" class="icon-btn" data-dlg="close" aria-label="Fechar">✕</button></div>
+  <div class="sub">${open?'Chegou a hora de ler o que você escreveu um ano atrás.':`Ela fica lacrada no mural até 1º de janeiro de ${+y+1}. Escreva como quem fala com uma amiga.`}</div>
+  <div class="field"><textarea id="l-text" rows="9" placeholder="Querida ${esc(nm)}, espero que você…" style="font-family:'Caveat',cursive; font-size:1.35rem; line-height:1.35">${esc(yd.letter)}</textarea></div>
+  <div class="modal-f"><span></span><button class="btn" type="submit">Guardar carta</button></div>`;
+  dlg.showModal();
+}
+function saveLetter(){ yearData(mEdit.y).letter=document.getElementById('l-text').value.trim(); save(); render(); return true; }
+function starBurst(){
+  celebrate(); const box=document.createElement('div'); box.className='burst'; box.setAttribute('aria-hidden','true');
+  box.innerHTML=Array.from({length:18},(_,i)=>`<i style="--a:${i*20}deg; --d:${60+Math.random()*70}px">${['✨','⭐','💫','🌙'][i%4]}</i>`).join('');
+  document.body.appendChild(box); setTimeout(()=>box.remove(),1300);
+}
+
 function viewFoco(){
   const f=S.focus; const task=S.tasks.find(x=>x.id===f.taskId && !x.done);
   const pend=S.tasks.filter(x=>inSpace(x) && !x.done && (!x.date || x.date<=today())).sort((a,b)=>(b.star-a.star)||sortTasks(a,b));
@@ -890,9 +1102,10 @@ function startTick(){
 
 /* ================== Render ================== */
 function render(){
-  const views={hoje:viewHoje, tarefas:viewTarefas, agenda:viewAgenda, rotina:viewRotina, conteudo:viewConteudo, foco:viewFoco, sorteio:viewSorteio};
+  const views={hoje:viewHoje, tarefas:viewTarefas, agenda:viewAgenda, rotina:viewRotina, conteudo:viewConteudo, foco:viewFoco, sorteio:viewSorteio, mural:viewMural};
   if(space==='todas') document.documentElement.removeAttribute('data-space'); else document.documentElement.setAttribute('data-space',space);
   document.documentElement.toggleAttribute('data-clean', !!S.settings.clean);
+  document.documentElement.toggleAttribute('data-mural', view==='mural');
   setTimeout(()=>{ const tc=document.querySelector('meta[name=theme-color]'); if(tc) tc.content=getComputedStyle(document.body).backgroundColor; },400);
   app.innerHTML=(views[view]||viewHoje)();
   alignStripes();
@@ -959,10 +1172,15 @@ function saveTaskForm(){
   else { editing.id=uid(); editing.done=false; editing.createdAt=Date.now(); S.tasks.push(editing); }
   save(); render(); return true;
 }
-dlgForm.addEventListener('submit',e=>{ e.preventDefault(); if(dlgForm.dataset.kind==='week'){ return; } if(dlgForm.dataset.kind==='task'){ if(saveTaskForm()) dlg.close(); } else if(dlgForm.dataset.kind==='content'){ saveContentForm(); dlg.close(); } else if(dlgForm.dataset.kind==='settings'){ saveSettings(); dlg.close(); } else dlg.close(); });
+const M_SAVE={mgoal:()=>saveGoal(), mdream:()=>saveDream(), myear:()=>saveYear(), mletter:()=>saveLetter()};
+dlgForm.addEventListener('submit',e=>{ e.preventDefault(); if(M_SAVE[dlgForm.dataset.kind]){ if(M_SAVE[dlgForm.dataset.kind]()) dlg.close(); return; } if(dlgForm.dataset.kind==='week'){ return; } if(dlgForm.dataset.kind==='task'){ if(saveTaskForm()) dlg.close(); } else if(dlgForm.dataset.kind==='content'){ saveContentForm(); dlg.close(); } else if(dlgForm.dataset.kind==='settings'){ saveSettings(); dlg.close(); } else dlg.close(); });
 dlgForm.addEventListener('click',e=>{
   const b=e.target.closest('[data-dlg]'); if(!b) return; const a=b.dataset.dlg;
   if(a==='close'){ dlg.close(); }
+  else if(a==='mDel'){ if(!b.dataset.armed){ b.dataset.armed='1'; b.textContent='Toque de novo para apagar'; return; }
+    if(mEdit.type==='goal') yearData(mEdit.y).goals.splice(mEdit.i,1); else { const d=S.vision.dreams[mEdit.i]; if(d&&d.img) try{ localStorage.removeItem(imgKey(d.img)); }catch(e){} S.vision.dreams.splice(mEdit.i,1); }
+    save(); dlg.close(); render(); }
+  else if(a==='dNoImg'){ if(mEdit.img) try{ localStorage.removeItem(imgKey(mEdit.img)); }catch(e){} mEdit.img=null; mEdit.newImg=null; document.getElementById('d-prev').innerHTML=`<span class="ph-e">${esc(document.getElementById('d-emoji').value||'🌙')}</span>`; b.remove(); }
   else if(a==='wkNext'){ readWeek(); if(wk.step<3){ wk.step++; drawWeek(); dlgForm.scrollTop=0; } else finishWeek(); }
   else if(a==='wkBack'){ readWeek(); wk.step--; drawWeek(); }
   else if(a==='addSub'){ readTaskForm(); drawTaskForm(); document.getElementById('f-newsub').focus(); }
@@ -1081,10 +1299,10 @@ function download(name, text, type){
   const blob=new Blob([text],{type}); const url=URL.createObjectURL(blob);
   const a=document.createElement('a'); a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),2000);
 }
-function exportBackup(){ download('vida-em-ordem-backup-'+today()+'.json', JSON.stringify(S,null,1), 'application/json'); toast('Backup baixado ✓','Guarde o arquivo num lugar seguro (Drive, e-mail).'); }
+function exportBackup(){ const images={}; for(const d of (S.vision?.dreams||[])) if(d.img) images[d.img]=imgSrc(d.img); download('vida-em-ordem-backup-'+today()+'.json', JSON.stringify({...S,_images:images},null,1), 'application/json'); toast('Backup baixado ✓','Guarde o arquivo num lugar seguro (Drive, e-mail).'); }
 function importBackup(e){
   const f=e.target.files[0]; if(!f) return; const r=new FileReader();
-  r.onload=()=>{ try{ const data=JSON.parse(r.result); if(!Array.isArray(data.tasks)) throw 0; S=data; normalize(); save(); applyTheme(); dlg.close(); render(); toast('Backup restaurado ✓', S.tasks.length+' tarefas carregadas'); }catch(err){ toast('Arquivo inválido','Escolha um arquivo de backup deste app (.json).'); } };
+  r.onload=()=>{ try{ const data=JSON.parse(r.result); if(!Array.isArray(data.tasks)) throw 0; const imgs=data._images||{}; delete data._images; for(const [k,v] of Object.entries(imgs)) try{ localStorage.setItem(imgKey(k),v); }catch(e){} S=data; normalize(); save(); applyTheme(); dlg.close(); render(); toast('Backup restaurado ✓', S.tasks.length+' tarefas carregadas'); }catch(err){ toast('Arquivo inválido','Escolha um arquivo de backup deste app (.json).'); } };
   r.readAsText(f);
 }
 function icsDate(t){ return t.date.replace(/-/g,'')+(t.time?'T'+t.time.replace(':','')+'00':''); }
@@ -1199,6 +1417,14 @@ document.addEventListener('click',e=>{
     case 'toToday': { const k=S.tasks.find(x=>x.id===id); k.date=today(); k.notified=false; save(); render(); break; }
     case 'allToToday': S.tasks.forEach(k=>{ if(inSpace(k)&&!k.done&&k.date&&k.date<today()){ k.date=today(); k.notified=false; }}); save(); render(); break;
     case 'focusOn': setFocus(id); break;
+    case 'mYear': muralYear=b.dataset.y; render(); break;
+    case 'mYearNew': { const ys=Object.keys(S.vision.years).map(Number); const n=String(Math.max(+defaultYear(),...ys)+1); muralYear=n; yearData(n); render(); break; }
+    case 'mGoal': openGoal(+b.dataset.i); break;
+    case 'mGoalNew': openGoal(null); break;
+    case 'mDream': openDream(+b.dataset.i); break;
+    case 'mDreamNew': openDream(null); break;
+    case 'mYearEdit': openYear(); break;
+    case 'mLetter': openLetter(); break;
     case 'draw': case 'drawAgain': rollDraw(); break;
     case 'drawClose': draw=null; render(); break;
     case 'potAdd': { const t=b.dataset.title; S.tasks.push({id:uid(), title:t, area:'pessoal', tag:'casa', date:'', time:'', remind:false, lead:0, repeat:'none', star:false, pot:true, done:false, notes:'', subtasks:[], createdAt:Date.now()}); save(); render(); toast('No sorteio ✓', t, null, 1800); break; }
@@ -1234,6 +1460,7 @@ document.addEventListener('submit',e=>{
 });
 document.getElementById('fab').addEventListener('click',()=>{
   if(view==='conteudo'){ document.getElementById('content-q')?.focus(); return; }
+  if(view==='mural'){ openGoal(null); return; }
   const inp=document.querySelector('.capture input'); if(inp && view!=='rotina' && view!=='foco'){ inp.focus(); inp.scrollIntoView({block:'center'}); } else { openTask(null); }
 });
 document.addEventListener('keydown',e=>{ if(e.key==='n' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) && !dlg.open){ e.preventDefault(); document.querySelector('.capture input')?.focus(); }});
@@ -1242,7 +1469,7 @@ document.addEventListener('visibilitychange',()=>{ if(!document.hidden){ checkRe
 
 /* ================== Início ================== */
 load(); applyTheme(); space=S.settings.space||'todas';
-const h=(location.hash||'').slice(1); if(['hoje','tarefas','agenda','rotina','conteudo','foco','sorteio'].includes(h)) view=h;
+const h=(location.hash||'').slice(1); if(['hoje','tarefas','agenda','rotina','conteudo','foco','sorteio','mural'].includes(h)) view=h;
 render(); startTick(); checkReminders(); setInterval(checkReminders, 15000);
 let lastDay=today(); setInterval(()=>{ if(today()!==lastDay){ lastDay=today(); render(); } }, 60000);
 if('serviceWorker' in navigator && location.protocol!=='file:'){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
