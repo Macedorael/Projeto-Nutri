@@ -464,8 +464,8 @@ body{background-image:var(--pattern); background-size:var(--pattern-size); backg
 .star-pop{display:inline-block; color:#F2CF7A; animation:spop .6s ease-out}
 @keyframes spop{from{transform:scale(.2) rotate(-90deg)} 60%{transform:scale(1.6)} to{transform:scale(1)}}
 /* jardim */
-.garden-bed{display:flex; gap:4px; justify-content:center; flex-wrap:wrap; padding:14px 10px 8px; border-radius:20px; background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 6%,var(--surface)) 0 72%,#C9A27E 72% 100%)}
-.bed-pl{display:flex; flex-direction:column; align-items:center; width:64px; font-size:.85rem}
+.garden-bed{display:flex; gap:4px; justify-content:center; flex-wrap:wrap; padding:14px 10px 8px; border-radius:20px; background:linear-gradient(180deg,#FFF6F9,#F3E9F7)}
+.bed-pl{display:flex; flex-direction:column; align-items:center; width:64px; font-size:.85rem; color:#3B2457}
 .bed-pl svg{width:58px}
 .h-plant{flex:none; width:64px; align-self:flex-end}
 .plant{width:100%; display:block; overflow:visible}
@@ -511,6 +511,25 @@ body{background-image:var(--pattern); background-size:var(--pattern-size); backg
 .sp-moon{opacity:.85} .sp-line{font-family:"Cormorant Garamond",Georgia,serif; font-style:italic; font-size:1.25rem; max-width:26ch}
 .sp-stars{margin-top:6px; background:rgb(255 255 255 / .12); border-radius:999px; padding:6px 14px; font-weight:600; color:#F7D98B}
 @media (prefers-reduced-motion: reduce){ .sp-inner,.sp-star,.star-pop{animation:none} }
+/* ===== Temas do jardim ===== */
+.g-pick{justify-content:flex-start}
+.garden-bed.bed-lua,.garden-bed.bed-estrela{background:linear-gradient(180deg,#1E1240 0%,#3A1F63 100%)}
+.garden-bed.bed-lua .bed-pl span,.garden-bed.bed-estrela .bed-pl span{filter:drop-shadow(0 0 2px #fff)}
+.garden-bed.bed-cristal{background:linear-gradient(180deg,#F6F0FC,#E6DAF2)}
+.garden-bed.bed-borboleta{background:linear-gradient(180deg,#EEF8FF,#E3F4DE)}
+.garden-bed.bed-arvore{background:linear-gradient(180deg,#EEF8FF,#E3F4DE)}
+.plant .glow{fill:#F7D98B; opacity:.22}
+.plant .moon-lit{fill:#F7E3A1} .plant .moon-dark{fill:#3A2A5A} .plant .moon-rim{fill:none; stroke:#F7E3A1; stroke-opacity:.5; stroke-width:1}
+.plant .crater{fill:#E5CB7E; opacity:.7}
+.plant .dust{fill:#F7D98B} .plant .gold{fill:#F7C948; stroke:#F7C948; stroke-width:1.5}
+.plant .cline{stroke:#F7D98B; stroke-opacity:.6; stroke-width:1; stroke-dasharray:2 3; fill:none}
+.plant .rock{fill:#9E8FAE} .plant .cry.a{fill:#B58AE0} .plant .cry.b{fill:#D8BDF4} .plant .cry-edge{stroke:#fff; stroke-opacity:.55; stroke-width:1.2}
+.plant .leafbig{fill:#7CC48A} .plant .egg{fill:#FFF3D6; stroke:#E8D3A8} .plant .cat{fill:#8BD17C} .plant .cat.b{fill:#B5E39E} .plant .cat-h{fill:#5DAE57}
+.plant .thread{stroke:#7A6491; stroke-width:1.5; fill:none} .plant .coc{fill:#C9A27E} .plant .coc-l{stroke:#A7825F; stroke-width:1.5; fill:none}
+.plant .wing{fill:var(--area,#E0709E); opacity:.92} .plant .wing-dot{fill:#fff; opacity:.75} .plant .body{fill:#4A3560}
+.plant .ground{fill:#8BC47E} .plant .trunk,.plant .trunk-s{fill:#8A5A3B; stroke:#8A5A3B; stroke-width:3; stroke-linecap:round}
+.plant .crown{fill:#5FB36B} .plant .blossom{fill:#FFD1E6} .plant .fruit{fill:#E8434F} .plant .stemf{stroke:#5B3A22; stroke-width:1.5}
+.plant.wilt:not(.th-flor){filter:saturate(.35); opacity:.75}
 </style>
 </head>
 <body>
@@ -989,6 +1008,64 @@ function plantSVG(stage, wilt){
   if(stage===0) g+=`<ellipse cx="50" cy="94" rx="5" ry="3.5" class="seed"/>`;
   return `<svg viewBox="0 0 100 130" class="plant ${wilt?'wilt':''}" aria-hidden="true">${g}<path d="M30 96h40l-5 28H35z" class="pot"/><rect x="27" y="92" width="46" height="8" rx="3" class="rim"/></svg>`;
 }
+/* ---------- Temas do jardim: cada um tem 6 fases ---------- */
+const GTHEMES={
+  flor:{e:'🌷',nome:'Flor',st:STAGE_NAME,do:'💧 Regar hoje',done:'✓ Regada hoje',sede:'com sede 💧',up:'🌱 Sua plantinha cresceu!',hint:'Cada hábito é uma plantinha. Quanto mais dias você rega no mês, mais ela cresce. 🌷'},
+  lua:{e:'🌙',nome:'Lua',st:['Lua nova','Fio de lua','Crescente','Quarto crescente','Gibosa','Lua cheia ✦'],do:'✨ Fazer hoje',done:'✓ Feito hoje',sede:'apagadinha 🌫️',up:'🌙 Sua lua cresceu!',hint:'Cada hábito é uma lua. Quanto mais dias você cumpre no mês, mais ela se ilumina, até a lua cheia. 🌕'},
+  estrela:{e:'⭐',nome:'Estrela',st:['Poeira de estrela','Faísca','Brilho','Estrelinha','Estrela','Constelação ✦'],do:'✨ Fazer hoje',done:'✓ Feito hoje',sede:'piscando fraquinho ✨',up:'⭐ Sua estrela brilhou mais!',hint:'Cada hábito é uma estrela. Quanto mais dias você cumpre no mês, mais ela brilha, até virar constelação. ✨'},
+  cristal:{e:'💎',nome:'Cristal',st:['Pedra bruta','Ponta','Cristalzinho','Cristais','Drusa','Geodo brilhante ✦'],do:'✨ Fazer hoje',done:'✓ Feito hoje',sede:'sem brilho 🌫️',up:'💎 Seu cristal cresceu!',hint:'Cada hábito é um cristal. Quanto mais dias você cumpre no mês, mais ele cresce e brilha. 💎'},
+  borboleta:{e:'🦋',nome:'Borboleta',st:['Ovinho','Lagartinha','Lagarta','Casulo','Saindo do casulo','Borboleta ✦'],do:'🍃 Alimentar hoje',done:'✓ Alimentada hoje',sede:'com fome 🍃',up:'🦋 Ela se transformou!',hint:'Cada hábito é uma borboleta em transformação. Quanto mais dias você cumpre no mês, mais ela se transforma. 🦋'},
+  arvore:{e:'🍎',nome:'Árvore',st:['Semente','Broto','Arbusto','Arvorezinha','Florida','Com frutos ✦'],do:'💧 Regar hoje',done:'✓ Regada hoje',sede:'com sede 💧',up:'🌳 Sua árvore cresceu!',hint:'Cada hábito é uma árvore. Quanto mais dias você rega no mês, mais ela cresce, até dar frutos. 🍎'},
+};
+function gTheme(){ return GTHEMES[S.settings.gardenTheme]||GTHEMES.flor; }
+const SPARK=(x,y,r,c='spark')=>`<path d="M${x} ${y-r}Q${x+r*.2} ${y-r*.2} ${x+r} ${y}Q${x+r*.2} ${y+r*.2} ${x} ${y+r}Q${x-r*.2} ${y+r*.2} ${x-r} ${y}Q${x-r*.2} ${y-r*.2} ${x} ${y-r}Z" class="${c}"/>`;
+function star5(x,y,R,r){ let d=''; for(let i=0;i<10;i++){ const a=-Math.PI/2+i*Math.PI/5, k=i%2?r:R; d+=(i?'L':'M')+(x+k*Math.cos(a)).toFixed(1)+' '+(y+k*Math.sin(a)).toFixed(1); } return d+'Z'; }
+function themeSVG(stage, wilt){
+  const th=S.settings.gardenTheme||'flor'; if(th==='flor') return plantSVG(stage,wilt);
+  let g='';
+  if(th==='lua'){
+    const k=[0,.12,.3,.5,.75,1][stage], cx=50, cy=62, r=26; // hemisfério sul: a crescente se ilumina pela esquerda
+    g+=`<defs><clipPath id="mclip"><circle cx="${cx}" cy="${cy}" r="${r}"/></clipPath></defs>`;
+    if(stage===5) g+=`<circle cx="${cx}" cy="${cy}" r="${r+9}" class="glow"/>`;
+    g+=`<circle cx="${cx}" cy="${cy}" r="${r}" class="moon-lit"/><circle cx="${(cx+2*r*k).toFixed(1)}" cy="${cy}" r="${r+.5}" class="moon-dark" clip-path="url(#mclip)"/><circle cx="${cx}" cy="${cy}" r="${r}" class="moon-rim"/>`;
+    if(stage>=4) g+=`<circle cx="${cx+8}" cy="${cy-6}" r="3.5" class="crater"/><circle cx="${cx-6}" cy="${cy+9}" r="2.5" class="crater"/>`;
+    g+=SPARK(16,26,3)+SPARK(84,104,2.5)+(stage===5?SPARK(84,24,5)+SPARK(16,100,4):'');
+  } else if(th==='estrela'){
+    const pts=[[50,64]];
+    if(stage===0) g+=[[46,66],[52,60],[56,70],[44,58],[50,72]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.6" class="dust"/>`).join('');
+    if(stage===1) g+=SPARK(50,64,9,'gold');
+    if(stage===2) g+=SPARK(50,64,15,'gold')+SPARK(66,48,4,'gold');
+    if(stage>=3){ const R=[0,0,0,16,21,19][stage]; if(stage>=4) g+=`<circle cx="50" cy="64" r="${R+10}" class="glow"/>`; g+=`<path d="${star5(50,64,R,R*.45)}" class="gold" stroke-linejoin="round"/>`; }
+    if(stage===5){ g+=`<path d="M50 64L22 30M50 64L82 36M50 64L76 104" class="cline"/>`+`<path d="${star5(22,30,7,3.2)}" class="gold"/><path d="${star5(82,36,8,3.6)}" class="gold"/><path d="${star5(76,104,6,2.7)}" class="gold"/>`; }
+    if(stage>=2) g+=SPARK(20,98,3)+SPARK(86,86,2.5);
+  } else if(th==='cristal'){
+    g+=`<path d="M18 112 Q22 92 40 94 Q52 86 64 94 Q80 90 84 112 Z" class="rock"/>`;
+    const cr=[[50,0,0],[50,-0,30],[42,-8,40],[58,8,34],[34,-16,26],[66,16,24]];
+    const n=[0,1,2,3,5,6][stage], hmul=[0,.6,.75,.85,1,1.12][stage];
+    for(let i=0;i<n;i++){ const [x,,h0]=[[50,0,44],[38,0,32],[62,0,36],[29,0,22],[71,0,24],[50,0,20]][i]; const h=h0*hmul, w=i===0?9:6.5, base=96;
+      g+=`<path d="M${x-w} ${base}L${x-w} ${base-h}L${x} ${base-h-w*1.3}L${x+w} ${base-h}L${x+w} ${base}Z" class="cry ${i%2?'b':'a'}"/><path d="M${x} ${base-h-w*1.3}L${x} ${base}" class="cry-edge"/>`; }
+    if(stage===5) g+=SPARK(50,30,6,'spark')+SPARK(24,56,3.5)+SPARK(78,50,3);
+  } else if(th==='borboleta'){
+    g+=`<path d="M14 112 Q50 92 86 112 Z" class="leafbig"/>`;
+    if(stage===0) g+=`<ellipse cx="48" cy="104" rx="4" ry="5" class="egg"/><ellipse cx="56" cy="105" rx="3.5" ry="4.5" class="egg"/>`;
+    if(stage===1||stage===2){ const n=stage===1?4:6, r=stage===1?4:5.5; for(let i=0;i<n;i++) g+=`<circle cx="${30+i*r*1.7}" cy="${102-Math.sin(i*.9)*4}" r="${r}" class="cat ${i%2?'b':''}"/>`; g+=`<circle cx="${30+(n-1)*r*1.7+r}" cy="${100-Math.sin((n-1)*.9)*4}" r="${r*.9}" class="cat-h"/>`; }
+    if(stage===3) g+=`<path d="M50 30 L50 46" class="thread"/><ellipse cx="50" cy="66" rx="11" ry="21" class="coc"/><path d="M42 58 Q50 62 58 58 M42 70 Q50 74 58 70" class="coc-l"/>`;
+    if(stage>=4){ const s=stage===4?.7:1, cy=stage===4?72:58;
+      g+=`<g transform="translate(50 ${cy}) scale(${s}) rotate(${stage===5?-8:0})"><path d="M0 0 C-30 -38 -46 -8 -30 4 C-44 14 -26 34 0 8 Z" class="wing"/><path d="M0 0 C30 -38 46 -8 30 4 C44 14 26 34 0 8 Z" class="wing"/><circle cx="-20" cy="-8" r="5" class="wing-dot"/><circle cx="20" cy="-8" r="5" class="wing-dot"/><rect x="-2.5" y="-14" width="5" height="30" rx="2.5" class="body"/><path d="M-1 -14 Q-6 -24 -10 -26 M1 -14 Q6 -24 10 -26" class="thread"/></g>`;
+      if(stage===4) g+=`<ellipse cx="50" cy="96" rx="8" ry="6" class="coc" opacity=".7"/>`;
+      if(stage===5) g+=SPARK(20,30,4)+SPARK(82,24,3.5)+SPARK(84,82,3); }
+  } else if(th==='arvore'){
+    g+=`<path d="M10 118 Q50 100 90 118 L90 124 L10 124Z" class="ground"/>`;
+    if(stage===0) g+=`<ellipse cx="50" cy="108" rx="5" ry="3.5" class="seed"/>`;
+    if(stage===1) g+=`<path d="M50 110 Q50 98 50 92" class="trunk-s"/><ellipse cx="44" cy="92" rx="7" ry="3.5" transform="rotate(-30 44 92)" class="leaf"/><ellipse cx="56" cy="90" rx="7" ry="3.5" transform="rotate(30 56 90)" class="leaf"/>`;
+    if(stage===2) g+=`<path d="M50 110 L50 92" class="trunk-s"/><circle cx="50" cy="84" r="16" class="crown"/><circle cx="38" cy="90" r="10" class="crown"/><circle cx="62" cy="90" r="10" class="crown"/>`;
+    if(stage>=3){ const H=stage===3?52:62, R=stage===3?22:28; g+=`<path d="M46 112 L47 ${112-H+10} L53 ${112-H+10} L54 112Z" class="trunk"/><circle cx="50" cy="${112-H}" r="${R}" class="crown"/><circle cx="${50-R*.75}" cy="${112-H+R*.45}" r="${R*.62}" class="crown"/><circle cx="${50+R*.75}" cy="${112-H+R*.45}" r="${R*.62}" class="crown"/>`;
+      const fr=[[42,112-H-6],[58,112-H-2],[50,112-H+12],[34,112-H+16],[66,112-H+16],[50,112-H-16]];
+      if(stage===4) g+=fr.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3" class="blossom"/>`).join('');
+      if(stage===5) g+=fr.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="5" class="fruit"/><path d="M${x} ${y-5}l2 -3" class="stemf"/>`).join('')+SPARK(86,30,4); }
+  }
+  return `<svg viewBox="0 0 100 130" class="plant th-${th} ${wilt?'wilt':''}" aria-hidden="true">${g}</svg>`;
+}
 function viewRotina(){
   const t=today(); const habits=S.habits.filter(inSpace);
   const items=habits.map(h=>{
@@ -996,16 +1073,20 @@ function viewRotina(){
     const dots=[...Array(7)].map((_,i)=>{const d=addDays(t,i-6); return `<span class="dot ${h.log[d]?'on':''}" title="${dayLabel(d)}"></span>`}).join('');
     const gd=habitGarden(h);
     return `<div class="habit" style="--area:var(--a-${h.area})">
-      <span class="h-plant">${plantSVG(gd.stage,gd.wilt)}</span>
-      <div class="h-name"><b>${h.emoji} ${esc(h.name)}</b><small>${space==='todas'?ico(AREA[h.area])+' '+AREA[h.area].nome+' · ':''}${STAGE_NAME[gd.stage]}${gd.wilt?' · com sede 💧':''}${st?` · 🔥 ${st} dia${st>1?'s':''}`:''}</small><div class="dots" aria-label="Últimos 7 dias">${dots}</div>
-        <button class="water ${on?'on':''}" data-act="habit" data-id="${h.id}" aria-pressed="${on}">${on?'✓ Regada hoje':'💧 Regar hoje'}</button></div>
+      <span class="h-plant">${themeSVG(gd.stage,gd.wilt)}</span>
+      <div class="h-name"><b>${h.emoji} ${esc(h.name)}</b><small>${space==='todas'?ico(AREA[h.area])+' '+AREA[h.area].nome+' · ':''}${gTheme().st[gd.stage]}${gd.wilt?' · '+gTheme().sede:''}${st?` · 🔥 ${st} dia${st>1?'s':''}`:''}</small><div class="dots" aria-label="Últimos 7 dias">${dots}</div>
+        <button class="water ${on?'on':''}" data-act="habit" data-id="${h.id}" aria-pressed="${on}">${on?gTheme().done:gTheme().do}</button></div>
       <button class="mini" data-act="delHabit" data-id="${h.id}" aria-label="Remover hábito ${esc(h.name)}">✕</button></div>`;
   }).join('');
   const doneN=habits.filter(h=>h.log[t]).length;
   const def=space==='todas'?'pessoal':space;
-  const bed=habits.map(h=>{ const gd=habitGarden(h); return `<div class="bed-pl" title="${esc(h.name)}">${plantSVG(gd.stage,gd.wilt)}<span>${h.emoji}</span></div>`; }).join('');
-  return headerHTML('Jardim', `${doneN} de ${habits.length} regadas hoje`) + `
-    ${habits.length?`<section class="block"><div class="garden-bed">${bed}</div><div class="hint" style="display:block; text-align:center">Cada hábito é uma plantinha. Quanto mais dias você rega no mês, mais ela cresce. 🌷</div></section>`:''}
+  const bed=habits.map(h=>{ const gd=habitGarden(h); return `<div class="bed-pl" title="${esc(h.name)}">${themeSVG(gd.stage,gd.wilt)}<span>${h.emoji}</span></div>`; }).join('');
+  const cur=S.settings.gardenTheme||'flor';
+  const pick=`<div class="chips g-pick" role="group" aria-label="Tema do jardim">${Object.entries(GTHEMES).map(([k,v])=>`<button class="fchip" data-act="gTheme" data-th="${k}" aria-pressed="${k===cur}">${v.e} ${v.nome}</button>`).join('')}</div>`;
+  const verb={flor:'regadas',arvore:'regadas',borboleta:'alimentadas'}[S.settings.gardenTheme||'flor']||'feitos';
+  return headerHTML('Jardim', `${doneN} de ${habits.length} ${verb} hoje`) + `
+    <section class="block">${pick}</section>
+    ${habits.length?`<section class="block"><div class="garden-bed bed-${cur}">${bed}</div><div class="hint" style="display:block; text-align:center">${gTheme().hint}</div></section>`:''}
     <section class="block">${items||'<div class="empty">Nenhum hábito aqui ainda.</div>'}</section>
     <section class="block"><h2>Novo hábito</h2>
       <form class="capture" data-form="habit"><input id="habit-emoji" name="emoji" maxlength="4" value="✨" style="flex:0 0 64px; text-align:center" aria-label="Emoji"><input id="habit-name" name="name" placeholder="Ex.: Tomar creatina" aria-label="Nome do hábito" autocomplete="off">
@@ -1849,7 +1930,8 @@ document.addEventListener('click',e=>{
     case 'goal': { const g=(S.weeks[weekKey(today())]||{}).goals||{}; const x=(g[b.dataset.area]||[])[+b.dataset.i]; if(x){ x.d=!x.d; if(x.d) celebrate(); save(); render(); } break; }
     case 'askNotif': askNotif(); break;
     case 'exportIcs': { const list=S.tasks.filter(k=>!k.done&&k.date&&k.date>=today()); if(!list.length){ toast('Nada para exportar','Adicione tarefas com dia.'); break; } downloadIcs(list,'minhas-tarefas.ics'); break; }
-    case 'habit': { const h=S.habits.find(x=>x.id===id); const t=today(); const before=habitGarden(h).stage; if(h.log[t]) delete h.log[t]; else { h.log[t]=true; celebrate(); } save(); render(); const after=habitGarden(h).stage; if(after>before) toast('🌱 Sua plantinha cresceu!', `${h.emoji} ${h.name}: agora é ${STAGE_NAME[after]}`, null, 2600); break; }
+    case 'habit': { const h=S.habits.find(x=>x.id===id); const t=today(); const before=habitGarden(h).stage; if(h.log[t]) delete h.log[t]; else { h.log[t]=true; celebrate(); } save(); render(); const after=habitGarden(h).stage; if(after>before) toast(gTheme().up, `${h.emoji} ${h.name}: agora é ${gTheme().st[after]}`, null, 2600); break; }
+    case 'gTheme': S.settings.gardenTheme=b.dataset.th; save(); render(); break;
     case 'delHabit': { if(b.dataset.armed){ S.habits=S.habits.filter(x=>x.id!==id); save(); render(); } else { b.dataset.armed='1'; b.textContent='Apagar?'; setTimeout(()=>{ if(b.isConnected){ b.textContent='✕'; delete b.dataset.armed; } },3000);} break; }
     case 'stage': { const c=S.content.find(x=>x.id===id); const i=STAGES.findIndex(s=>s.id===c.stage)+(+b.dataset.dir); if(STAGES[i]){ c.stage=STAGES[i].id; if(c.stage==='postado') celebrate(); save(); render(); } break; }
     case 'editContent': openContent(id); break;
