@@ -471,7 +471,7 @@ body{background-image:var(--pattern); background-size:var(--pattern-size); backg
 .plant{width:100%; display:block; overflow:visible}
 .plant .pot{fill:#D98C6B} .plant .rim{fill:#C4734F} .plant .stem{fill:none; stroke:#4E9A5B; stroke-width:3; stroke-linecap:round}
 .plant .leaf{fill:#6CC27B} .plant .petal{fill:var(--area,#E0709E)} .plant .core{fill:#F7D36B} .plant .seed{fill:#8A5A3B} .plant .spark{fill:#F2CF7A}
-.plant.wilt .leaf{fill:#A9C79B} .plant.wilt .petal{opacity:.65}
+.plant.wilt .leaf,.plant.wilt .lily{fill:#A9C79B} .plant.wilt [class^=p-],.plant.wilt .petal,.plant.wilt .lav{opacity:.6}
 .water{align-self:flex-start; margin-top:6px; border:0; border-radius:999px; padding:7px 14px; font-weight:600; background:color-mix(in srgb,var(--area) 14%,transparent); color:var(--area)}
 .water.on{background:var(--area); color:#fff}
 .habit .h-name{gap:3px}
@@ -530,6 +530,15 @@ body{background-image:var(--pattern); background-size:var(--pattern-size); backg
 .plant .ground{fill:#8BC47E} .plant .trunk,.plant .trunk-s{fill:#8A5A3B; stroke:#8A5A3B; stroke-width:3; stroke-linecap:round}
 .plant .crown{fill:#5FB36B} .plant .blossom{fill:#FFD1E6} .plant .fruit{fill:#E8434F} .plant .stemf{stroke:#5B3A22; stroke-width:1.5}
 .plant.wilt:not(.th-flor){filter:saturate(.35); opacity:.75}
+/* tipos de flor */
+.f-pick{margin-top:6px} .f-pick .fchip{font-size:.84rem; padding:6px 11px}
+.plant .p-white{fill:#FFFFFF; stroke:#E9E2EE; stroke-width:.6} .plant .bud-g{fill:#7BBF73}
+.plant .p-tulip{fill:#EE5A7E} .plant .tulip-l{stroke:#C93D63; stroke-width:1; fill:none}
+.plant .p-rose{fill:#D7264F} .plant .p-rose2{fill:#B81D43} .plant .rose-l{stroke:#8E1434; stroke-width:1; fill:none; stroke-linecap:round} .plant .sepal{stroke:#4E9A5B; stroke-width:2; fill:none}
+.plant .p-sun{fill:#F8C537} .plant .sun-core{fill:#6B4423} .plant .sun-dot{fill:#3E2715}
+.plant .lav{fill:#9B7BD8} .plant .lav-bud{fill:#B9C98F}
+.plant .p-lotus{fill:#F6A9C6} .plant .p-lotus2{fill:#FBD0E0} .plant .p-lotus3{fill:#F08DB4}
+.plant .lily{fill:#5FB36B} .plant .bowl{fill:#C9B4E0} .plant .water-s{fill:#9FD3E8}
 </style>
 </head>
 <body>
@@ -995,18 +1004,46 @@ function streak(h){ let n=0; let d=today(); if(!h.log[d]) d=addDays(d,-1); while
 function habitGarden(h){ const t=today(); let n=0; for(let i=0;i<30;i++) if(h.log[addDays(t,-i)]) n++;
   const stage=n===0?0:n<3?1:n<7?2:n<14?3:n<22?4:5; const wilt=n>0&&!h.log[t]&&!h.log[addDays(t,-1)]&&!h.log[addDays(t,-2)]; return {n,stage,wilt}; }
 const STAGE_NAME=['Semente','Broto','Mudinha','Botão','Florzinha','Em flor ✦'];
+const FLOWERS={colorida:['🌸','Colorida'],margarida:['🌼','Margarida'],tulipa:['🌷','Tulipa'],rosa:['🌹','Rosa'],girassol:['🌻','Girassol'],lavanda:['💜','Lavanda'],lotus:['🪷','Lótus']};
+function radial(n, fx, fy, r, rx, ry, cls, off=0){ let g=''; for(let k=0;k<n;k++){ const deg=off+k*360/n, a=deg*Math.PI/180, x=(fx+Math.cos(a)*r).toFixed(1), y=(fy+Math.sin(a)*r).toFixed(1); g+=`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" transform="rotate(${deg.toFixed(0)} ${x} ${y})" class="${cls}"/>`; } return g; }
+function bloomSVG(ft, fx, fy, stage){
+  const big=stage===5, r=big?9:7;
+  if(stage===3){ // botão
+    if(ft==='margarida') return `<ellipse cx="${fx}" cy="${fy-3}" rx="4.5" ry="6" class="bud-g"/><ellipse cx="${fx}" cy="${fy-7}" rx="3" ry="2.5" class="p-white"/>`;
+    if(ft==='tulipa') return `<path d="M${fx-6} ${fy} Q${fx-7} ${fy-13} ${fx} ${fy-15} Q${fx+7} ${fy-13} ${fx+6} ${fy} Z" class="p-tulip"/>`;
+    if(ft==='rosa') return `<ellipse cx="${fx}" cy="${fy-4}" rx="5" ry="7" class="p-rose"/><path d="M${fx-5} ${fy-1} Q${fx} ${fy+4} ${fx+5} ${fy-1}" class="sepal"/>`;
+    if(ft==='girassol') return `<circle cx="${fx}" cy="${fy-3}" r="6" class="bud-g"/>${radial(8,fx,fy-3,5,2.5,1.4,'p-sun')}`;
+    if(ft==='lotus') return `<path d="M${fx} ${fy-16} Q${fx+7} ${fy-6} ${fx} ${fy} Q${fx-7} ${fy-6} ${fx} ${fy-16} Z" class="p-lotus"/>`;
+    return `<ellipse cx="${fx}" cy="${fy-3}" rx="5" ry="7" class="petal"/>`;
+  }
+  if(ft==='margarida') return radial(12,fx,fy,r*.95,r*.85,r*.28,'p-white')+`<circle cx="${fx}" cy="${fy}" r="${r*.45}" class="core"/>`;
+  if(ft==='tulipa'){ const w=big?10:8, h=big?20:16; return `<path d="M${fx-w} ${fy-h*.85} Q${fx-w-2} ${fy+2} ${fx} ${fy+3} Q${fx+w+2} ${fy+2} ${fx+w} ${fy-h*.85} L${fx+w*.45} ${fy-h*.45} L${fx} ${fy-h} L${fx-w*.45} ${fy-h*.45} Z" class="p-tulip"/><path d="M${fx} ${fy-h} L${fx} ${fy-h*.3}" class="tulip-l"/>`; }
+  if(ft==='rosa'){ const R=r*1.15; return `<circle cx="${fx}" cy="${fy}" r="${R}" class="p-rose"/><circle cx="${fx+1}" cy="${fy-1}" r="${R*.7}" class="p-rose2"/><circle cx="${fx}" cy="${fy-1.5}" r="${R*.42}" class="p-rose"/><path d="M${fx-R*.55} ${fy+R*.1} Q${fx} ${fy+R*.75} ${fx+R*.6} ${fy} M${fx-R*.25} ${fy-R*.35} Q${fx+R*.35} ${fy-R*.45} ${fx+R*.3} ${fy+R*.15}" class="rose-l"/>`; }
+  if(ft==='girassol') return radial(16,fx,fy,r*1.1,r*.95,r*.3,'p-sun')+`<circle cx="${fx}" cy="${fy}" r="${r*.62}" class="sun-core"/>`+[[-2,-2],[2,-1],[0,2],[-2,2],[2,2.5],[0,-3]].map(([x,y])=>`<circle cx="${fx+x}" cy="${fy+y}" r=".9" class="sun-dot"/>`).join('');
+  if(ft==='lotus'){ const k=big?1.15:1; const P=(dx,rot,cls)=>`<path d="M${fx} ${fy} Q${fx+dx-6*k} ${fy-9*k} ${fx+dx} ${fy-18*k} Q${fx+dx+6*k} ${fy-9*k} ${fx} ${fy} Z" transform="rotate(${rot} ${fx} ${fy})" class="${cls}"/>`;
+    return P(0,-62,'p-lotus2')+P(0,62,'p-lotus2')+P(0,-32,'p-lotus')+P(0,32,'p-lotus')+P(0,0,'p-lotus3')+`<ellipse cx="${fx}" cy="${fy+1}" rx="${7*k}" ry="${2.4*k}" class="core"/>`; }
+  return radial(6,fx,fy,r,r*.75,r*.5,'petal')+`<circle cx="${fx}" cy="${fy}" r="${r*.5}" class="core"/>`;
+}
 function plantSVG(stage, wilt){
-  const stem=[0,22,34,44,50,54][stage]; const top=96-stem; let g='';
+  const ft=S.settings.flowerType||'colorida';
+  const stem=[0,22,34,44,50,54][stage]*(ft==='lotus'?.75:1); const top=96-stem; let g='';
   if(stage>=1) g+=`<path d="M50 96 Q${wilt?56:50} ${96-stem/2} ${wilt?60:50} ${top}" class="stem"/>`;
-  if(stage>=1) g+=`<ellipse cx="${wilt?54:45}" cy="${96-stem*.45}" rx="8" ry="4" transform="rotate(${wilt?30:-30} ${wilt?54:45} ${96-stem*.45})" class="leaf"/>`;
-  if(stage>=2) g+=`<ellipse cx="${wilt?62:56}" cy="${96-stem*.65}" rx="9" ry="4.5" transform="rotate(${wilt?45:30} ${wilt?62:56} ${96-stem*.65})" class="leaf"/>`;
-  if(stage>=3) g+=`<ellipse cx="${wilt?57:44}" cy="${96-stem*.8}" rx="7" ry="3.5" transform="rotate(${wilt?20:-35} ${wilt?57:44} ${96-stem*.8})" class="leaf"/>`;
+  if(ft==='lotus'){ if(stage>=1) g+=`<ellipse cx="36" cy="94" rx="11" ry="3.5" class="lily"/>`; if(stage>=2) g+=`<ellipse cx="64" cy="95" rx="9" ry="3" class="lily"/>`; }
+  else {
+    if(stage>=1) g+=`<ellipse cx="${wilt?54:45}" cy="${96-stem*.45}" rx="8" ry="4" transform="rotate(${wilt?30:-30} ${wilt?54:45} ${96-stem*.45})" class="leaf"/>`;
+    if(stage>=2) g+=`<ellipse cx="${wilt?62:56}" cy="${96-stem*.65}" rx="9" ry="4.5" transform="rotate(${wilt?45:30} ${wilt?62:56} ${96-stem*.65})" class="leaf"/>`;
+    if(stage>=3 && ft!=='lavanda') g+=`<ellipse cx="${wilt?57:44}" cy="${96-stem*.8}" rx="7" ry="3.5" transform="rotate(${wilt?20:-35} ${wilt?57:44} ${96-stem*.8})" class="leaf"/>`;
+  }
   const fx=wilt?60:50, fy=top;
-  if(stage===3) g+=`<ellipse cx="${fx}" cy="${fy-3}" rx="5" ry="7" class="petal"/>`;
-  if(stage>=4){ const r=stage===5?9:7; for(let k=0;k<6;k++){ const a=k*60*Math.PI/180; g+=`<ellipse cx="${(fx+Math.cos(a)*r).toFixed(1)}" cy="${(fy+Math.sin(a)*r).toFixed(1)}" rx="${r*.75}" ry="${r*.5}" transform="rotate(${k*60} ${(fx+Math.cos(a)*r).toFixed(1)} ${(fy+Math.sin(a)*r).toFixed(1)})" class="petal"/>`; } g+=`<circle cx="${fx}" cy="${fy}" r="${r*.5}" class="core"/>`; }
+  if(ft==='lavanda'){ // espiga: botõezinhos ao longo do topo do caule
+    if(stage>=3){ const n=stage===3?4:stage===4?7:9; for(let k=0;k<n;k++){ const t=k/(n-1||1), y=fy+2+t*stem*.42, x=fx+(wilt?t*4:0); g+=`<ellipse cx="${(x-2.6).toFixed(1)}" cy="${y.toFixed(1)}" rx="${stage===3?1.8:2.6}" ry="${stage===3?2.4:3.2}" class="${stage===3?'lav-bud':'lav'}"/><ellipse cx="${(x+2.6).toFixed(1)}" cy="${(y+1.6).toFixed(1)}" rx="${stage===3?1.8:2.6}" ry="${stage===3?2.4:3.2}" class="${stage===3?'lav-bud':'lav'}"/>`; } g+=`<ellipse cx="${fx}" cy="${fy-1}" rx="2.2" ry="3" class="${stage===3?'lav-bud':'lav'}"/>`; }
+  } else if(stage>=3) g+=bloomSVG(ft,fx,fy,stage);
   if(stage===5) g+=`<path d="M78 22l1.5 3.5 3.5 1.5-3.5 1.5-1.5 3.5-1.5-3.5-3.5-1.5 3.5-1.5z" class="spark"/><path d="M22 34l1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1z" class="spark"/>`;
   if(stage===0) g+=`<ellipse cx="50" cy="94" rx="5" ry="3.5" class="seed"/>`;
-  return `<svg viewBox="0 0 100 130" class="plant ${wilt?'wilt':''}" aria-hidden="true">${g}<path d="M30 96h40l-5 28H35z" class="pot"/><rect x="27" y="92" width="46" height="8" rx="3" class="rim"/></svg>`;
+  const pot = ft==='lotus'
+    ? `<path d="M24 96 Q50 128 76 96 Z" class="bowl"/><ellipse cx="50" cy="96" rx="26" ry="5" class="water-s"/>`
+    : `<path d="M30 96h40l-5 28H35z" class="pot"/><rect x="27" y="92" width="46" height="8" rx="3" class="rim"/>`;
+  return `<svg viewBox="0 0 100 130" class="plant th-flor ${wilt?'wilt':''}" aria-hidden="true">${ft==='lotus'?pot+g:g+pot}</svg>`;
 }
 /* ---------- Temas do jardim: cada um tem 6 fases ---------- */
 const GTHEMES={
@@ -1082,7 +1119,9 @@ function viewRotina(){
   const def=space==='todas'?'pessoal':space;
   const bed=habits.map(h=>{ const gd=habitGarden(h); return `<div class="bed-pl" title="${esc(h.name)}">${themeSVG(gd.stage,gd.wilt)}<span>${h.emoji}</span></div>`; }).join('');
   const cur=S.settings.gardenTheme||'flor';
-  const pick=`<div class="chips g-pick" role="group" aria-label="Tema do jardim">${Object.entries(GTHEMES).map(([k,v])=>`<button class="fchip" data-act="gTheme" data-th="${k}" aria-pressed="${k===cur}">${v.e} ${v.nome}</button>`).join('')}</div>`;
+  const curF=S.settings.flowerType||'colorida';
+  const pick=`<div class="chips g-pick" role="group" aria-label="Tema do jardim">${Object.entries(GTHEMES).map(([k,v])=>`<button class="fchip" data-act="gTheme" data-th="${k}" aria-pressed="${k===cur}">${v.e} ${v.nome}</button>`).join('')}</div>`
+    +(cur==='flor'?`<div class="chips g-pick f-pick" role="group" aria-label="Tipo de flor">${Object.entries(FLOWERS).map(([k,[e,n]])=>`<button class="fchip" data-act="fType" data-ft="${k}" aria-pressed="${k===curF}">${e} ${n}</button>`).join('')}</div>`:'');
   const verb={flor:'regadas',arvore:'regadas',borboleta:'alimentadas'}[S.settings.gardenTheme||'flor']||'feitos';
   return headerHTML('Jardim', `${doneN} de ${habits.length} ${verb} hoje`) + `
     <section class="block">${pick}</section>
@@ -1482,6 +1521,7 @@ function render(){
   setTimeout(()=>{ const tc=document.querySelector('meta[name=theme-color]'); if(tc) tc.content=getComputedStyle(document.body).backgroundColor; },400);
   app.innerHTML=(views[view]||viewHoje)();
   alignStripes();
+  document.querySelectorAll('.g-pick').forEach(r=>{ const b=r.querySelector('[aria-pressed=true]'); if(b) r.scrollLeft=Math.max(0,b.offsetLeft-r.clientWidth/2+b.offsetWidth/2); });
   document.querySelectorAll('nav.tabs button').forEach(b=>{ if(b.dataset.view===view) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current'); });
 }
 // Na Mac3dos, uma listra do fundo passa exatamente atrás da parte cinza do logo do título
@@ -1932,6 +1972,7 @@ document.addEventListener('click',e=>{
     case 'exportIcs': { const list=S.tasks.filter(k=>!k.done&&k.date&&k.date>=today()); if(!list.length){ toast('Nada para exportar','Adicione tarefas com dia.'); break; } downloadIcs(list,'minhas-tarefas.ics'); break; }
     case 'habit': { const h=S.habits.find(x=>x.id===id); const t=today(); const before=habitGarden(h).stage; if(h.log[t]) delete h.log[t]; else { h.log[t]=true; celebrate(); } save(); render(); const after=habitGarden(h).stage; if(after>before) toast(gTheme().up, `${h.emoji} ${h.name}: agora é ${gTheme().st[after]}`, null, 2600); break; }
     case 'gTheme': S.settings.gardenTheme=b.dataset.th; save(); render(); break;
+    case 'fType': S.settings.flowerType=b.dataset.ft; save(); render(); break;
     case 'delHabit': { if(b.dataset.armed){ S.habits=S.habits.filter(x=>x.id!==id); save(); render(); } else { b.dataset.armed='1'; b.textContent='Apagar?'; setTimeout(()=>{ if(b.isConnected){ b.textContent='✕'; delete b.dataset.armed; } },3000);} break; }
     case 'stage': { const c=S.content.find(x=>x.id===id); const i=STAGES.findIndex(s=>s.id===c.stage)+(+b.dataset.dir); if(STAGES[i]){ c.stage=STAGES[i].id; if(c.stage==='postado') celebrate(); save(); render(); } break; }
     case 'editContent': openContent(id); break;
