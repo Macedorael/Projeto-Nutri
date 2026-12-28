@@ -539,6 +539,7 @@ body{background-image:var(--pattern); background-size:var(--pattern-size); backg
 .plant .lav{fill:#9B7BD8} .plant .lav-bud{fill:#B9C98F}
 .plant .p-lotus{fill:#F6A9C6} .plant .p-lotus2{fill:#FBD0E0} .plant .p-lotus3{fill:#F08DB4}
 .plant .lily{fill:#5FB36B} .plant .bowl{fill:#C9B4E0} .plant .water-s{fill:#9FD3E8}
+.plant.wc .wc-area{fill:var(--area,#E0709E)}
 </style>
 </head>
 <body>
@@ -1005,45 +1006,62 @@ function habitGarden(h){ const t=today(); let n=0; for(let i=0;i<30;i++) if(h.lo
   const stage=n===0?0:n<3?1:n<7?2:n<14?3:n<22?4:5; const wilt=n>0&&!h.log[t]&&!h.log[addDays(t,-1)]&&!h.log[addDays(t,-2)]; return {n,stage,wilt}; }
 const STAGE_NAME=['Semente','Broto','Mudinha','Botão','Florzinha','Em flor ✦'];
 const FLOWERS={colorida:['🌸','Colorida'],margarida:['🌼','Margarida'],tulipa:['🌷','Tulipa'],rosa:['🌹','Rosa'],girassol:['🌻','Girassol'],lavanda:['💜','Lavanda'],lotus:['🪷','Lótus']};
-function radial(n, fx, fy, r, rx, ry, cls, off=0){ let g=''; for(let k=0;k<n;k++){ const deg=off+k*360/n, a=deg*Math.PI/180, x=(fx+Math.cos(a)*r).toFixed(1), y=(fy+Math.sin(a)*r).toFixed(1); g+=`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" transform="rotate(${deg.toFixed(0)} ${x} ${y})" class="${cls}"/>`; } return g; }
-function bloomSVG(ft, fx, fy, stage){
-  const big=stage===5, r=big?9:7;
-  if(stage===3){ // botão
-    if(ft==='margarida') return `<ellipse cx="${fx}" cy="${fy-3}" rx="4.5" ry="6" class="bud-g"/><ellipse cx="${fx}" cy="${fy-7}" rx="3" ry="2.5" class="p-white"/>`;
-    if(ft==='tulipa') return `<path d="M${fx-6} ${fy} Q${fx-7} ${fy-13} ${fx} ${fy-15} Q${fx+7} ${fy-13} ${fx+6} ${fy} Z" class="p-tulip"/>`;
-    if(ft==='rosa') return `<ellipse cx="${fx}" cy="${fy-4}" rx="5" ry="7" class="p-rose"/><path d="M${fx-5} ${fy-1} Q${fx} ${fy+4} ${fx+5} ${fy-1}" class="sepal"/>`;
-    if(ft==='girassol') return `<circle cx="${fx}" cy="${fy-3}" r="6" class="bud-g"/>${radial(8,fx,fy-3,5,2.5,1.4,'p-sun')}`;
-    if(ft==='lotus') return `<path d="M${fx} ${fy-16} Q${fx+7} ${fy-6} ${fx} ${fy} Q${fx-7} ${fy-6} ${fx} ${fy-16} Z" class="p-lotus"/>`;
-    return `<ellipse cx="${fx}" cy="${fy-3}" rx="5" ry="7" class="petal"/>`;
-  }
-  if(ft==='margarida') return radial(12,fx,fy,r*.95,r*.85,r*.28,'p-white')+`<circle cx="${fx}" cy="${fy}" r="${r*.45}" class="core"/>`;
-  if(ft==='tulipa'){ const w=big?10:8, h=big?20:16; return `<path d="M${fx-w} ${fy-h*.85} Q${fx-w-2} ${fy+2} ${fx} ${fy+3} Q${fx+w+2} ${fy+2} ${fx+w} ${fy-h*.85} L${fx+w*.45} ${fy-h*.45} L${fx} ${fy-h} L${fx-w*.45} ${fy-h*.45} Z" class="p-tulip"/><path d="M${fx} ${fy-h} L${fx} ${fy-h*.3}" class="tulip-l"/>`; }
-  if(ft==='rosa'){ const R=r*1.15; return `<circle cx="${fx}" cy="${fy}" r="${R}" class="p-rose"/><circle cx="${fx+1}" cy="${fy-1}" r="${R*.7}" class="p-rose2"/><circle cx="${fx}" cy="${fy-1.5}" r="${R*.42}" class="p-rose"/><path d="M${fx-R*.55} ${fy+R*.1} Q${fx} ${fy+R*.75} ${fx+R*.6} ${fy} M${fx-R*.25} ${fy-R*.35} Q${fx+R*.35} ${fy-R*.45} ${fx+R*.3} ${fy+R*.15}" class="rose-l"/>`; }
-  if(ft==='girassol') return radial(16,fx,fy,r*1.1,r*.95,r*.3,'p-sun')+`<circle cx="${fx}" cy="${fy}" r="${r*.62}" class="sun-core"/>`+[[-2,-2],[2,-1],[0,2],[-2,2],[2,2.5],[0,-3]].map(([x,y])=>`<circle cx="${fx+x}" cy="${fy+y}" r=".9" class="sun-dot"/>`).join('');
-  if(ft==='lotus'){ const k=big?1.15:1; const P=(dx,rot,cls)=>`<path d="M${fx} ${fy} Q${fx+dx-6*k} ${fy-9*k} ${fx+dx} ${fy-18*k} Q${fx+dx+6*k} ${fy-9*k} ${fx} ${fy} Z" transform="rotate(${rot} ${fx} ${fy})" class="${cls}"/>`;
-    return P(0,-62,'p-lotus2')+P(0,62,'p-lotus2')+P(0,-32,'p-lotus')+P(0,32,'p-lotus')+P(0,0,'p-lotus3')+`<ellipse cx="${fx}" cy="${fy+1}" rx="${7*k}" ry="${2.4*k}" class="core"/>`; }
-  return radial(6,fx,fy,r,r*.75,r*.5,'petal')+`<circle cx="${fx}" cy="${fy}" r="${r*.5}" class="core"/>`;
+/* ---------- Flor em aquarela: manchas com borda irregular, camadas translúcidas e degradê ---------- */
+const WC_DEFS=`<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+  <filter id="wc-ink" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="3" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="5" xChannelSelector="R" yChannelSelector="G" result="d"/><feGaussianBlur in="d" stdDeviation=".45"/></filter>
+  <filter id="wc-halo" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="3.2"/></filter>
+  <filter id="wc-wilt"><feColorMatrix type="saturate" values=".35"/></filter>
+  ${[['pk','#FBC6DA','#F07AA6','#D9467D'],['lf','#CFEBB8','#7CC48A','#3E8E57'],['pt','#F6C8A8','#DE8C67','#B5603F'],['ye','#FFF1B8','#F8C537','#D99A12'],['lav','#E6DAFB','#A98BE0','#7A5BC2'],
+     ['red','#FFC2CC','#E0475E','#A81C37'],['tu','#FFD0DC','#F26B8E','#C93D63'],['wh','#FFFFFF','#FBF7FF','#D9CFE6'],['br','#B98552','#7A4A26','#4A2A14'],['bowl','#F1E8FB','#C9B4E0','#9C83BC'],['wa','#E4F6FC','#A9DBEE','#74BFDC'],
+     ['hi','#FFFFFF','#FFFFFF','#FFFFFF']].map(([id,a,b,c])=>`<radialGradient id="wc-${id}" cx="45%" cy="40%" r="65%"><stop offset="0" stop-color="${a}" stop-opacity="${id==='hi'?.55:.85}"/><stop offset=".7" stop-color="${b}" stop-opacity="${id==='hi'?0:.82}"/><stop offset="1" stop-color="${c}" stop-opacity="${id==='hi'?0:.95}"/></radialGradient>`).join('')}
+</defs></svg>`;
+document.body.insertAdjacentHTML('afterbegin', WC_DEFS);
+const U=id=>`url(#wc-${id})`;
+function wcPetals(n,cx,cy,r,w,fill,off=0,op=.78){ let g=''; for(let k=0;k<n;k++){ const a=(off+k*360/n).toFixed(1); g+=`<ellipse cx="${cx}" cy="${cy-r}" rx="${w}" ry="${r}" transform="rotate(${a} ${cx} ${cy})" ${fill.startsWith('url')?`fill="${fill}"`:`class="${fill}"`} opacity="${op}"/>`; } return g; }
+const wcSpark=(x,y,r)=>`<path d="M${x} ${y-r}Q${x+r*.15} ${y-r*.15} ${x+r} ${y}Q${x+r*.15} ${y+r*.15} ${x} ${y+r}Q${x-r*.15} ${y+r*.15} ${x-r} ${y}Q${x-r*.15} ${y-r*.15} ${x} ${y-r}Z" fill="${U('ye')}"/>`;
+function wcLeaf(x,y,rot,k=1){ return `<g transform="translate(${x} ${y}) rotate(${rot})"><path d="M0 0 Q${10*k} ${-7*k} ${20*k} 0 Q${10*k} ${7*k} 0 0Z" fill="${U('lf')}"/><path d="M1 0 L${17*k} 0" stroke="#3E8E57" stroke-opacity=".45" stroke-width=".8"/></g>`; }
+function wcBud(ft,fx,fy){
+  const sep=`<path d="M${fx-5} ${fy} Q${fx} ${fy-6} ${fx+5} ${fy}" stroke="#5E9E5A" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+  if(ft==='margarida') return `<ellipse cx="${fx}" cy="${fy-5}" rx="5" ry="6.5" fill="${U('lf')}"/><ellipse cx="${fx}" cy="${fy-10}" rx="3.4" ry="2.6" fill="${U('wh')}"/>`;
+  if(ft==='girassol') return `<circle cx="${fx}" cy="${fy-5}" r="6.5" fill="${U('lf')}"/>`+wcPetals(10,fx,fy-5,5.5,2.2,U('ye'));
+  if(ft==='lotus') return `<path d="M${fx} ${fy-17} Q${fx+8} ${fy-7} ${fx} ${fy} Q${fx-8} ${fy-7} ${fx} ${fy-17}Z" fill="${U('pk')}"/>`;
+  const f={tulipa:'tu',rosa:'red',colorida:null}[ft]; const fill=f?`fill="${U(f)}"`:'class="wc-area"';
+  return `<path d="M${fx} ${fy-15} Q${fx+7} ${fy-6} ${fx} ${fy+1} Q${fx-7} ${fy-6} ${fx} ${fy-15}Z" ${fill}/>${f?'':`<path d="M${fx} ${fy-15} Q${fx+7} ${fy-6} ${fx} ${fy+1} Q${fx-7} ${fy-6} ${fx} ${fy-15}Z" fill="${U('hi')}"/>`}${sep}`;
+}
+function wcBloom(ft,fx,fy,big){
+  const r=big?11:8.5;
+  if(ft==='margarida') return wcPetals(13,fx,fy,r*.95,r*.3,U('wh'),0,.95)+`<circle cx="${fx}" cy="${fy}" r="${r*.42}" fill="${U('ye')}"/>`;
+  if(ft==='girassol') return wcPetals(16,fx,fy,r*1.05,r*.32,U('ye'),0,.9)+`<circle cx="${fx}" cy="${fy}" r="${r*.58}" fill="${U('br')}"/>`+[[-2,-2],[2,-1],[0,2],[-2.5,1.5],[2.5,2.5]].map(([x,y])=>`<circle cx="${fx+x}" cy="${fy+y}" r=".9" fill="#3E2715" opacity=".6"/>`).join('');
+  if(ft==='tulipa'){ const w=big?10.5:8.5, h=big?21:17; const cup=`M${fx-w} ${fy-h*.85} Q${fx-w-2} ${fy+2} ${fx} ${fy+3} Q${fx+w+2} ${fy+2} ${fx+w} ${fy-h*.85} L${fx+w*.45} ${fy-h*.45} L${fx} ${fy-h} L${fx-w*.45} ${fy-h*.45} Z`;
+    return `<path d="${cup}" fill="${U('tu')}"/><path d="M${fx-w*.5} ${fy-h*.75} Q${fx} ${fy-h*.15} ${fx+w*.5} ${fy-h*.75}" stroke="#C93D63" stroke-opacity=".55" stroke-width="1" fill="none"/>`; }
+  if(ft==='rosa'){ const R=r*1.15; return `<circle cx="${fx}" cy="${fy}" r="${R}" fill="${U('red')}"/><circle cx="${fx+1}" cy="${fy-1}" r="${R*.7}" fill="${U('red')}"/><circle cx="${fx}" cy="${fy-1.5}" r="${R*.38}" fill="${U('red')}"/><path d="M${fx-R*.6} ${fy+R*.1} Q${fx} ${fy+R*.8} ${fx+R*.65} ${fy} M${fx-R*.3} ${fy-R*.35} Q${fx+R*.4} ${fy-R*.5} ${fx+R*.3} ${fy+R*.2}" stroke="#8E1434" stroke-opacity=".55" stroke-width="1" fill="none" stroke-linecap="round"/>`; }
+  if(ft==='lotus'){ const k=big?1.15:1; const P=(rot,op)=>`<path d="M${fx} ${fy} Q${fx-6*k} ${fy-9*k} ${fx} ${fy-19*k} Q${fx+6*k} ${fy-9*k} ${fx} ${fy}Z" transform="rotate(${rot} ${fx} ${fy})" fill="${U('pk')}" opacity="${op}"/>`;
+    return P(-64,.6)+P(64,.6)+P(-34,.8)+P(34,.8)+P(0,.95)+`<ellipse cx="${fx}" cy="${fy+1}" rx="${7*k}" ry="${2.4*k}" fill="${U('ye')}"/>`; }
+  // colorida: na cor do espaço, com luz de aquarela por cima
+  return `<circle cx="${fx}" cy="${fy}" r="${r*1.6}" class="wc-area" opacity=".18" filter="url(#wc-halo)"/>`+wcPetals(6,fx,fy,r,r*.62,'wc-area',15,.72)+wcPetals(6,fx,fy,r*.75,r*.45,'wc-area',45,.72)+wcPetals(6,fx,fy,r,r*.62,U('hi'),15,1)+`<circle cx="${fx}" cy="${fy}" r="${r*.36}" fill="${U('ye')}"/>`;
 }
 function plantSVG(stage, wilt){
-  const ft=S.settings.flowerType||'colorida';
-  const stem=[0,22,34,44,50,54][stage]*(ft==='lotus'?.75:1); const top=96-stem; let g='';
-  if(stage>=1) g+=`<path d="M50 96 Q${wilt?56:50} ${96-stem/2} ${wilt?60:50} ${top}" class="stem"/>`;
-  if(ft==='lotus'){ if(stage>=1) g+=`<ellipse cx="36" cy="94" rx="11" ry="3.5" class="lily"/>`; if(stage>=2) g+=`<ellipse cx="64" cy="95" rx="9" ry="3" class="lily"/>`; }
+  const ft=S.settings.flowerType||'colorida', lotus=ft==='lotus';
+  const H=[0,20,32,42,48,54][stage]*(lotus?.72:1); const fx=wilt?58:50, fy=94-H; let g='';
+  if(stage===0) g+=lotus?`<ellipse cx="50" cy="96" rx="4.5" ry="3" fill="#8A5A3B"/>`:`<ellipse cx="50" cy="92" rx="5" ry="3.5" fill="#8A5A3B"/>`;
+  if(stage>=1) g+=`<path d="M50 94 C${wilt?54:48} ${94-H*.4} ${wilt?58:52} ${94-H*.7} ${fx} ${fy}" stroke="#5E9E5A" stroke-width="3.2" fill="none" stroke-linecap="round" opacity=".9"/>`;
+  if(lotus){ if(stage>=1) g+=`<ellipse cx="34" cy="95" rx="12" ry="3.6" fill="${U('lf')}"/>`; if(stage>=2) g+=`<ellipse cx="66" cy="96" rx="10" ry="3.2" fill="${U('lf')}"/>`; }
   else {
-    if(stage>=1) g+=`<ellipse cx="${wilt?54:45}" cy="${96-stem*.45}" rx="8" ry="4" transform="rotate(${wilt?30:-30} ${wilt?54:45} ${96-stem*.45})" class="leaf"/>`;
-    if(stage>=2) g+=`<ellipse cx="${wilt?62:56}" cy="${96-stem*.65}" rx="9" ry="4.5" transform="rotate(${wilt?45:30} ${wilt?62:56} ${96-stem*.65})" class="leaf"/>`;
-    if(stage>=3 && ft!=='lavanda') g+=`<ellipse cx="${wilt?57:44}" cy="${96-stem*.8}" rx="7" ry="3.5" transform="rotate(${wilt?20:-35} ${wilt?57:44} ${96-stem*.8})" class="leaf"/>`;
+    if(stage>=1) g+=wcLeaf(50,94-H*.45,wilt?-200:-150,.8);
+    if(stage>=2) g+=wcLeaf(51,94-H*.65,wilt?20:-30,.9);
+    if(stage>=3 && ft!=='lavanda') g+=wcLeaf(51,94-H*.82,wilt?-190:-160,.65);
   }
-  const fx=wilt?60:50, fy=top;
-  if(ft==='lavanda'){ // espiga: botõezinhos ao longo do topo do caule
-    if(stage>=3){ const n=stage===3?4:stage===4?7:9; for(let k=0;k<n;k++){ const t=k/(n-1||1), y=fy+2+t*stem*.42, x=fx+(wilt?t*4:0); g+=`<ellipse cx="${(x-2.6).toFixed(1)}" cy="${y.toFixed(1)}" rx="${stage===3?1.8:2.6}" ry="${stage===3?2.4:3.2}" class="${stage===3?'lav-bud':'lav'}"/><ellipse cx="${(x+2.6).toFixed(1)}" cy="${(y+1.6).toFixed(1)}" rx="${stage===3?1.8:2.6}" ry="${stage===3?2.4:3.2}" class="${stage===3?'lav-bud':'lav'}"/>`; } g+=`<ellipse cx="${fx}" cy="${fy-1}" rx="2.2" ry="3" class="${stage===3?'lav-bud':'lav'}"/>`; }
-  } else if(stage>=3) g+=bloomSVG(ft,fx,fy,stage);
-  if(stage===5) g+=`<path d="M78 22l1.5 3.5 3.5 1.5-3.5 1.5-1.5 3.5-1.5-3.5-3.5-1.5 3.5-1.5z" class="spark"/><path d="M22 34l1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1z" class="spark"/>`;
-  if(stage===0) g+=`<ellipse cx="50" cy="94" rx="5" ry="3.5" class="seed"/>`;
-  const pot = ft==='lotus'
-    ? `<path d="M24 96 Q50 128 76 96 Z" class="bowl"/><ellipse cx="50" cy="96" rx="26" ry="5" class="water-s"/>`
-    : `<path d="M30 96h40l-5 28H35z" class="pot"/><rect x="27" y="92" width="46" height="8" rx="3" class="rim"/>`;
-  return `<svg viewBox="0 0 100 130" class="plant th-flor ${wilt?'wilt':''}" aria-hidden="true">${ft==='lotus'?pot+g:g+pot}</svg>`;
+  if(ft==='lavanda'){ if(stage>=3){ const n=stage===3?4:stage===4?7:9, rx=stage===3?2:2.8, ry=stage===3?2.6:3.4, f=stage===3?U('lf'):U('lav');
+      for(let k=0;k<n;k++){ const t=k/(n-1||1), y=fy+2+t*H*.42, x=fx-(wilt?t*4:0); g+=`<ellipse cx="${(x-2.7).toFixed(1)}" cy="${y.toFixed(1)}" rx="${rx}" ry="${ry}" fill="${f}"/><ellipse cx="${(x+2.7).toFixed(1)}" cy="${(y+1.6).toFixed(1)}" rx="${rx}" ry="${ry}" fill="${f}"/>`; }
+      g+=`<ellipse cx="${fx}" cy="${fy-1}" rx="2.3" ry="3.2" fill="${f}"/>`; } }
+  else if(stage===3) g+=wcBud(ft,fx,fy);
+  else if(stage>=4) g+=wcBloom(ft,fx,fy,stage===5);
+  if(stage===5) g+=wcSpark(80,24,6)+wcSpark(22,38,4.5);
+  const pot = lotus
+    ? `<ellipse cx="50" cy="124" rx="22" ry="3" fill="#3B2457" opacity=".12" filter="url(#wc-halo)"/><path d="M22 95 Q50 132 78 95 Z" fill="${U('bowl')}"/><ellipse cx="50" cy="95" rx="28" ry="5.5" fill="${U('wa')}"/>`
+    : `<ellipse cx="50" cy="124" rx="24" ry="3" fill="#3B2457" opacity=".12" filter="url(#wc-halo)"/><path d="M29 95 Q50 92 71 95 L65 123 Q50 126 35 123 Z" fill="${U('pt')}"/><path d="M26 92 Q50 88 74 92 L73 99 Q50 96 27 99 Z" fill="${U('pt')}" opacity=".9"/><path d="M36 99 L38 120" stroke="#FFF" stroke-opacity=".35" stroke-width="3" stroke-linecap="round"/><ellipse cx="50" cy="94" rx="20" ry="2.6" fill="#7A4A30" opacity=".55"/>`;
+  const plant=`<g ${wilt?'filter="url(#wc-wilt)" opacity=".8"':''}>${g}</g>`;
+  return `<svg viewBox="0 0 100 130" class="plant th-flor wc ${wilt?'wilt':''}" aria-hidden="true"><g filter="url(#wc-ink)">${lotus?pot+plant:plant+pot}</g></svg>`;
 }
 /* ---------- Temas do jardim: cada um tem 6 fases ---------- */
 const GTHEMES={
