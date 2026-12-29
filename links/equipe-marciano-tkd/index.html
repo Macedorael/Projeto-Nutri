@@ -34,13 +34,14 @@ h1{font-weight:400;font-size:clamp(2.1rem,10.5vw,2.8rem);line-height:1;text-tran
 .link:focus-visible{outline:none;background:var(--cor)}
 .link:focus-visible .nome{text-decoration:underline;text-underline-offset:6px}
 @media(hover:hover){.link:hover{background:var(--cor)}}
-.assinatura{position:absolute;left:0;right:0;bottom:max(16px,env(safe-area-inset-bottom));text-align:center;color:#fff;font-size:1.05rem;letter-spacing:.03em}
+.assinatura{position:absolute;left:0;right:0;bottom:calc(84px + env(safe-area-inset-bottom));text-align:center;color:#fff;font-size:1.05rem;letter-spacing:.03em}
 .assinatura a{display:inline-flex;align-items:center;gap:.35em;min-height:44px;padding:6px 16px;color:inherit;text-decoration:none;border:1px solid rgba(255,255,255,.5);border-radius:6px;transition:background-color .18s;-webkit-tap-highlight-color:transparent}
 .assinatura a:hover,.assinatura a:focus-visible,.assinatura a:active{background:rgba(255,255,255,.16);border-color:#fff}
 .assinatura svg{width:15px;height:15px;margin-left:3px}
 .assinatura b{font-weight:400;font-size:1.3rem}
+/* Os 84px abaixo da assinatura são o espaço do selo do Netlify (obrigatório no plano grátis) */
 /* Taegeuk do fundo: fica depois dos botões, nunca por trás deles */
-.taegeuk{margin-top:auto;width:100%;position:relative;flex:1 0 256px;max-height:clamp(260px,50vw,450px);overflow:hidden;display:flex;justify-content:center}
+.taegeuk{margin-top:auto;width:100%;position:relative;--h:clamp(260px,50vw,450px);flex:1 0 326px;max-height:max(340px,var(--h));background:linear-gradient(transparent calc(var(--h) - 1px),var(--azul) 0);overflow:hidden;display:flex;justify-content:center}
 .taegeuk>svg{display:block;flex:none;align-self:flex-start;width:clamp(520px,100vw,900px);height:auto}
 @media(prefers-reduced-motion:reduce){.link{transition:none}}
 </style>
