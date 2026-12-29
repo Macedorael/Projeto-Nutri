@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Equipe Marciano TKD</title>
+<meta name="description" content="Siga a Equipe Marciano TKD no Instagram e no TikTok.">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Equipe Marciano TKD">
+<meta property="og:description" content="Siga a equipe no Instagram e no TikTok.">
+<meta property="og:url" content="https://equipemarcianotkd.netlify.app/">
+<meta property="og:image" content="https://equipemarcianotkd.netlify.app/capa.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icone.png">
+<link rel="apple-touch-icon" href="icone.png">
+<link rel="preload" href="squada-one.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Squada One";src:url(squada-one.woff2) format("woff2");font-display:swap}
+:root{--preto:#000400;--vermelho:#f02125;--azul:#19458c;--corte:14px}
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%}
+body{min-height:100vh;min-height:100svh;background:#fff;color:var(--preto);font-family:"Squada One",Impact,sans-serif;display:flex;flex-direction:column;align-items:center;overflow-x:hidden}
+main{width:100%;max-width:460px;padding:max(28px,env(safe-area-inset-top)) 22px 20px;text-align:center}
+.logo{width:min(70vw,290px);height:auto;aspect-ratio:1;display:block;margin:0 auto 18px}
+h1{font-weight:400;font-size:clamp(2.1rem,10.5vw,2.8rem);line-height:1;text-transform:uppercase;transform:skewX(-6deg);margin-bottom:28px}
+.link{display:flex;align-items:stretch;min-height:72px;margin-bottom:16px;background:var(--preto);color:#fff;font-size:1.75rem;text-decoration:none;clip-path:polygon(var(--corte) 0,100% 0,100% calc(100% - var(--corte)),calc(100% - var(--corte)) 100%,0 100%,0 var(--corte));transition:transform .18s ease-out;-webkit-tap-highlight-color:transparent}
+.icone{width:76px;flex:none;display:grid;place-items:center;background:var(--cor)}
+.icone svg{width:34px;height:34px}
+.nome{flex:1;display:grid;place-items:center;padding-right:clamp(20px,16vw,76px)}
+.instagram{--cor:var(--vermelho)}
+.tiktok{--cor:var(--azul)}
+.link:active{transform:scale(.98)}
+.link:focus-visible{outline:none;background:var(--cor)}
+.link:focus-visible .nome{text-decoration:underline;text-underline-offset:6px}
+@media(hover:hover){.link:hover{background:var(--cor)}}
+/* Taegeuk do fundo: fica depois dos botões, nunca por trás deles */
+.taegeuk{margin-top:auto;width:100%;flex:1 0 110px;max-height:clamp(260px,50vw,450px);overflow:hidden;display:flex;justify-content:center}
+.taegeuk svg{display:block;flex:none;align-self:flex-start;width:clamp(520px,100vw,900px);height:auto}
+@media(prefers-reduced-motion:reduce){.link{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<img class="logo" src="logo.webp" width="800" height="800" alt="Logo da Equipe Marciano TKD">
+<h1>Equipe Marciano TKD</h1>
+<a class="link instagram" href="https://www.instagram.com/equipemarcianotkd/">
+<span class="icone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".7" fill="currentColor"/></svg></span>
+<span class="nome">Instagram</span></a>
+<a class="link tiktok" href="https://www.tiktok.com/@equipemarcianotkd">
+<span class="icone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" aria-hidden="true"><path d="M13.5 2.500v13a4 4 0 1 1-4-4M13.5 3c.3 3 2.500 5 5.500 5.200"/></svg></span>
+<span class="nome">TikTok</span></a>
+</main>
+<div class="taegeuk" aria-hidden="true">
+<svg viewBox="0 0 400 200"><clipPath id="c"><circle cx="200" cy="201" r="200"/></clipPath><g clip-path="url(#c)"><path fill="#f02125" d="M0 0h400v200H0z"/><path fill="#19458c" d="M0 95C60 165 145 150 195 105S320 20 400 75V200H0z"/></g></svg>
+</div>
+</body>
+</html>
