@@ -34,13 +34,14 @@ h1{font-weight:400;font-size:clamp(2.1rem,10.5vw,2.8rem);line-height:1;text-tran
 .link:focus-visible{outline:none;background:var(--cor)}
 .link:focus-visible .nome{text-decoration:underline;text-underline-offset:6px}
 @media(hover:hover){.link:hover{background:var(--cor)}}
-.assinatura{position:absolute;left:0;right:0;bottom:max(4px,env(safe-area-inset-bottom));text-align:center;color:#fff;font-size:1.05rem;letter-spacing:.03em}
-.assinatura a{display:inline-block;padding:10px 16px;color:inherit;text-decoration:none}
-.assinatura a:hover,.assinatura a:focus-visible{text-decoration:underline;text-underline-offset:4px}
+.assinatura{position:absolute;left:0;right:0;bottom:max(16px,env(safe-area-inset-bottom));text-align:center;color:#fff;font-size:1.05rem;letter-spacing:.03em}
+.assinatura a{display:inline-flex;align-items:center;gap:.35em;min-height:44px;padding:6px 16px;color:inherit;text-decoration:none;border:1px solid rgba(255,255,255,.5);border-radius:6px;transition:background-color .18s;-webkit-tap-highlight-color:transparent}
+.assinatura a:hover,.assinatura a:focus-visible,.assinatura a:active{background:rgba(255,255,255,.16);border-color:#fff}
+.assinatura svg{width:15px;height:15px;margin-left:3px}
 .assinatura b{font-weight:400;font-size:1.3rem}
 /* Taegeuk do fundo: fica depois dos botões, nunca por trás deles */
-.taegeuk{margin-top:auto;width:100%;position:relative;flex:1 0 236px;max-height:clamp(260px,50vw,450px);overflow:hidden;display:flex;justify-content:center}
-.taegeuk svg{display:block;flex:none;align-self:flex-start;width:clamp(520px,100vw,900px);height:auto}
+.taegeuk{margin-top:auto;width:100%;position:relative;flex:1 0 256px;max-height:clamp(260px,50vw,450px);overflow:hidden;display:flex;justify-content:center}
+.taegeuk>svg{display:block;flex:none;align-self:flex-start;width:clamp(520px,100vw,900px);height:auto}
 @media(prefers-reduced-motion:reduce){.link{transition:none}}
 </style>
 </head>
@@ -57,7 +58,7 @@ h1{font-weight:400;font-size:clamp(2.1rem,10.5vw,2.8rem);line-height:1;text-tran
 </main>
 <div class="taegeuk">
 <svg aria-hidden="true" viewBox="0 0 400 200"><clipPath id="c"><circle cx="200" cy="201" r="200"/></clipPath><g clip-path="url(#c)"><path fill="#f02125" d="M0 0h400v200H0z"/><path fill="#19458c" d="M0 95C60 165 145 150 195 105S320 20 400 75V200H0z"/></g></svg>
-<p class="assinatura"><a href="https://www.instagram.com/mac3dos/">Chaveiro NFC por <b>mac3dos</b></a></p>
+<p class="assinatura"><a href="https://www.instagram.com/mac3dos/">Chaveiro NFC por <b>mac3dos</b><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M4 12 12 4M5.500 4H12v6.500"/></svg></a></p>
 </div>
 </body>
 </html>
