@@ -42,6 +42,10 @@ No dia escolhido (domingo, por padrão, às 19h) o app lembra você e abre um pa
 2. **Prioridades da semana:** até 3 por espaço. Elas aparecem na tela Hoje, com bolinha para marcar.
 3. **Quando gravar conteúdo:** escolha os dias e o horário, e o app cria as tarefas com lembrete.
 
+### Filtros do Pessoal
+No espaço Pessoal, as telas Hoje, Tarefas e Agenda mostram botões de filtro: Tudo · 🏠 Casa & vida · 📚 Estudos · 💪 Academia · 📱 Redes.
+Com um filtro ligado, só aparecem as tarefas daquele assunto, e o que você anota já entra nele. O app lembra o filtro escolhido.
+
 ### ✦ Estrelas acesas
 Cada tarefa concluída, hábito regado ou conquista guardada acende uma estrela. A tela Hoje mostra "✦ N hoje".
 Toque nesse selo (ou no Mural, em "Seu mês em estrelas") para ver o **resumo do mês**, no formato de story:
