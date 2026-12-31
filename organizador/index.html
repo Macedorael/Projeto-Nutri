@@ -711,7 +711,7 @@ function addFromText(raw){
   const area=p.area || (space!=='todas'?space:g.area);
   if(view==='sorteio' && !p.tag && area==='pessoal' && !(g.area==='pessoal'&&g.tag)) g.tag='casa';
   let tag=p.tag || (area==='pessoal' && g.area==='pessoal' ? g.tag : '');
-  if(area==='pessoal' && !tag && view==='tarefas' && tagFilter!=='todas') tag=tagFilter;
+  if(area==='pessoal' && !tag && ['hoje','tarefas','agenda'].includes(view) && space==='pessoal' && tagFilter!=='todas') tag=tagFilter;
   const task={id:uid(), title:p.title||raw.trim(), area, tag:area==='pessoal'?tag:'', date:p.date, time:p.time, remind:p.remind, lead:0, repeat:p.repeat, star:p.star, pot:!!p.pot || view==='sorteio', done:false, notes:'', subtasks:[], createdAt:Date.now()};
   S.tasks.push(task); save();
   const bits=[lbl(AREA[task.area])+(task.tag?' › '+TAG[task.tag].nome:'')]; if(task.date) bits.push(dayLabel(task.date)); if(task.time) bits.push(task.time+' com lembrete'); if(task.repeat!=='none') bits.push(REPEAT_LABEL[task.repeat]);
@@ -845,6 +845,17 @@ function listHTML(arr, opts, emptyMsg){
 /* ================== Telas ================== */
 let view='hoje', space='todas', tagFilter='todas', showDone=false;
 function inSpace(x){ return space==='todas' || x.area===space; }
+// tarefas do espaço atual, respeitando o filtro do Pessoal (Casa, Estudos, Academia, Redes)
+function inView(x){ return inSpace(x) && (space!=='pessoal' || tagFilter==='todas' || x.tag===tagFilter); }
+function tagChipsHTML(countOf, allLabel='Tudo do pessoal'){
+  if(space!=='pessoal') return '';
+  const base=S.tasks.filter(x=>x.area==='pessoal' && countOf(x));
+  const tc=id=>base.filter(x=>id==='todas'||x.tag===id).length;
+  return `<section class="block"><div class="chips tag-pick" role="group" aria-label="Filtrar o Pessoal">
+    <button class="fchip" data-act="tag" data-tag="todas" aria-pressed="${tagFilter==='todas'}">${allLabel}${tc('todas')?` · ${tc('todas')}`:''}</button>
+    ${[TAG.casa,...TAGS.filter(g=>g.id!=='casa')].map(g=>`<button class="fchip" data-act="tag" data-tag="${g.id}" aria-pressed="${tagFilter===g.id}">${g.emoji} ${g.nome}${tc(g.id)?` · ${tc(g.id)}`:''}</button>`).join('')}</div></section>`;
+}
+function tagPH(){ return space==='pessoal' && tagFilter!=='todas' ? `Anotar em ${TAG[tagFilter].nome}…` : ''; }
 const app=document.getElementById('app');
 
 function greeting(){ const h=new Date().getHours(); return h<12?'Bom dia':h<18?'Boa tarde':'Boa noite'; }
@@ -894,8 +905,9 @@ let showRest=false;
 function viewHoje(){
   const t=today(); const name=S.settings.name?', '+esc(S.settings.name):'';
   const d=new Date(); const dateStr=WEEKDAYS[d.getDay()]+', '+d.getDate()+' de '+d.toLocaleDateString('pt-BR',{month:'long'});
-  const all=S.tasks.filter(inSpace);
+  const all=S.tasks.filter(inView);
   const todays=all.filter(x=>x.date===t).sort(sortTasks);
+  const tagChips=tagChipsHTML(x=>!x.done && x.date && x.date<=t, 'Tudo');
   const pend=todays.filter(x=>!x.done), done=todays.filter(x=>x.done);
   const repDone=all.filter(x=>x.lastDone===t && x.date!==t && !x.done);
   const late=all.filter(x=>!x.done && x.date && x.date<t).sort(sortTasks);
@@ -916,7 +928,7 @@ function viewHoje(){
   // ---- Tela limpa: só o essencial ----
   if(S.settings.clean){
     const restN=others.length+inbox.length;
-    return headerHTML(title, dateStr) + captureHTML() + planBannerHTML() + `
+    return headerHTML(title, dateStr) + captureHTML(tagPH()) + tagChips + planBannerHTML() + `
     <section class="block"><div class="now-card"><span class="lbl2">${next?'Próximo · '+esc(next.time):'Hoje'} <button class="stars-today" data-act="monthStars">✦ ${starsOn(t)} hoje</button></span>
       <b>${next?esc(next.title):(total?(pct===100?'Tudo feito! 🎉':`${ok} de ${total} feitas`):'Dia livre 🌿')}</b>
       ${total?`<div class="bar" style="margin-top:6px"><span style="width:${pct}%"></span></div>`:''}</div></section>
@@ -937,7 +949,7 @@ function viewHoje(){
     rest=`<section class="block"><h2>📋 Resto do dia <span class="count">${others.length}</span></h2>
     ${listHTML(others,{showDate:false}, total?'Tudo do resto do dia está feito 👏':'Nada marcado aqui para hoje. Anote algo lá em cima ↑')}</section>`;
   }
-  return headerHTML(title, dateStr) + captureHTML() + planBannerHTML() + `
+  return headerHTML(title, dateStr) + captureHTML(tagPH()) + tagChips + planBannerHTML() + `
   ${notifBanner()?`<section class="block">${notifBanner()}</section>`:''}
   <section class="block"><div class="progress">
     <div class="row"><span class="big">${ok} de ${total}</span><button class="stars-today" data-act="monthStars" title="Seu mês em estrelas">✦ ${starsOn(t)} hoje</button><span class="sub">${total?(pct===100?'Concluído! 🎉':pct+'% feito'):'Nada marcado para hoje ainda'}</span></div>
@@ -970,10 +982,7 @@ function viewTarefas(){
     ['📥 Sem data', pend.filter(x=>!x.date), {}],
   ];
   const doneArr=arr.filter(x=>x.done).sort((a,b)=>(b.doneAt||0)-(a.doneAt||0));
-  const tc=id=>S.tasks.filter(x=>x.area==='pessoal'&&!x.done&&(id==='todas'||x.tag===id)).length;
-  const chips=space==='pessoal'?`<section class="block"><div class="chips" role="group" aria-label="Filtrar o Pessoal">
-    <button class="fchip" data-act="tag" data-tag="todas" aria-pressed="${tagFilter==='todas'}">Tudo do pessoal · ${tc('todas')}</button>
-    ${TAGS.map(g=>`<button class="fchip" data-act="tag" data-tag="${g.id}" aria-pressed="${tagFilter===g.id}">${g.emoji} ${g.nome}${tc(g.id)?` · ${tc(g.id)}`:''}</button>`).join('')}</div></section>`:'';
+  const chips=tagChipsHTML(x=>!x.done);
   const ph=useTag?`Nova tarefa em ${TAG[tagFilter].nome}…`:'';
   return headerHTML('Tarefas', pend.length+' pendente'+(pend.length===1?'':'s')) + captureHTML(ph) + chips +
     groups.filter(g=>g[1].length).map(g=>`<section class="block"><h2>${g[0]} <span class="count">${g[1].length}</span></h2>${listHTML(g[1],g[2])}</section>`).join('') +
@@ -984,10 +993,10 @@ function viewTarefas(){
 
 function viewAgenda(){
   const t=today(); let html='';
-  const showPosts=space==='todas'||space==='pessoal';
+  const showPosts=space==='todas'||(space==='pessoal'&&(tagFilter==='todas'||tagFilter==='redes'));
   for(let i=0;i<14;i++){
     const d=addDays(t,i);
-    const items=S.tasks.filter(x=>x.date===d && inSpace(x)).sort(sortTasks);
+    const items=S.tasks.filter(x=>x.date===d && inView(x)).sort(sortTasks);
     const posts=showPosts?S.content.filter(c=>c.date===d && c.stage!=='postado'):[];
     if(i>=7 && !items.length && !posts.length) continue;
     html+=`<section class="block day ${i===0?'today':''}"><div class="day-h">${dayLabel(d)} <small>${items.filter(x=>!x.done).length} pendente(s)</small></div>
@@ -995,7 +1004,8 @@ function viewAgenda(){
       ${posts.map(c=>`<div class="banner"><p>🎬 Conteúdo para postar: <b>${esc(c.title)}</b> · ${esc(c.platform)}</p><button class="btn small ghost" data-act="goto" data-view="conteudo">Ver</button></div>`).join('')}
     </section>`;
   }
-  return headerHTML('Agenda','Próximas 2 semanas') + captureHTML() +
+  const t14=addDays(t,13);
+  return headerHTML('Agenda','Próximas 2 semanas') + captureHTML(tagPH()) + tagChipsHTML(x=>!x.done && x.date && x.date>=t && x.date<=t14, 'Tudo') +
     `<section class="block"><button class="more" data-act="planWeek"><span>🗓️ Planejar a semana</span><span>${weekPlanned()?'Rever':'Começar'}</span></button></section>` +
     `<section class="block clean-hide"><div class="banner"><p>📲 <b>Lembrete mesmo com o app fechado:</b> exporte suas tarefas com horário para a agenda do celular (Google Agenda / iPhone). Ela avisa você no horário certo.</p><button class="btn small" data-act="exportIcs">Exportar</button></div></section>` + html;
 }
@@ -1539,7 +1549,7 @@ function render(){
   setTimeout(()=>{ const tc=document.querySelector('meta[name=theme-color]'); if(tc) tc.content=getComputedStyle(document.body).backgroundColor; },400);
   app.innerHTML=(views[view]||viewHoje)();
   alignStripes();
-  document.querySelectorAll('.g-pick').forEach(r=>{ const b=r.querySelector('[aria-pressed=true]'); if(b) r.scrollLeft=Math.max(0,b.offsetLeft-r.clientWidth/2+b.offsetWidth/2); });
+  document.querySelectorAll('.g-pick,.tag-pick').forEach(r=>{ const b=r.querySelector('[aria-pressed=true]'); if(b) r.scrollLeft=Math.max(0,b.offsetLeft-r.clientWidth/2+b.offsetWidth/2); });
   document.querySelectorAll('nav.tabs button').forEach(b=>{ if(b.dataset.view===view) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current'); });
 }
 // Na Mac3dos, uma listra do fundo passa exatamente atrás da parte cinza do logo do título
@@ -1977,8 +1987,8 @@ document.addEventListener('click',e=>{
     case 'potAdd': { const t=b.dataset.title; S.tasks.push({id:uid(), title:t, area:'pessoal', tag:'casa', date:'', time:'', remind:false, lead:0, repeat:'none', star:false, pot:true, done:false, notes:'', subtasks:[], createdAt:Date.now()}); save(); render(); toast('No sorteio ✓', t, null, 1800); break; }
     case 'drawDone': { draw=null; toggleTask(id); toast('Uma a menos! 🏆','Mais uma tarefa adiada vencida.',null,2500); break; }
     case 'drawFocus': { draw=null; setFocus(id); S.focus.endsAt=Date.now()+S.focus.remaining*1000; save(); askNotif(); requestWake(); render(); break; }
-    case 'space': space=b.dataset.space; tagFilter='todas'; S.settings.space=space; save(); render(); window.scrollTo(0,0); break;
-    case 'tag': tagFilter=b.dataset.tag; render(); break;
+    case 'space': space=b.dataset.space; tagFilter='todas'; S.settings.tagFilter='todas'; S.settings.space=space; save(); render(); window.scrollTo(0,0); break;
+    case 'tag': tagFilter=b.dataset.tag; S.settings.tagFilter=tagFilter; save(true); render(); break;
     case 'showDone': showDone=!showDone; render(); break;
     case 'clearDone': S.tasks=S.tasks.filter(k=>!k.done||!inSpace(k)); save(); render(); break;
     case 'goto': go(b.dataset.view); break;
@@ -2018,7 +2028,7 @@ let wakeLock=null; async function requestWake(){ try{ wakeLock=await navigator.w
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden){ checkReminders(); render(); if(S.focus.endsAt) requestWake(); syncNow(false); } else if(ghCfg()&&syncTimer){ clearTimeout(syncTimer); syncNow(false); }});
 
 /* ================== Início ================== */
-load(); applyTheme(); space=S.settings.space||'todas';
+load(); applyTheme(); space=S.settings.space||'todas'; tagFilter=(space==='pessoal' && TAG[S.settings.tagFilter])?S.settings.tagFilter:'todas';
 const h=(location.hash||'').slice(1); if(['hoje','tarefas','agenda','rotina','conteudo','foco','sorteio','mural'].includes(h)) view=h;
 render(); splash(); startTick(); checkReminders(); setInterval(checkReminders, 15000); setTimeout(()=>syncNow(false),1500);
 let lastDay=today(); setInterval(()=>{ if(today()!==lastDay){ lastDay=today(); render(); } }, 60000);
